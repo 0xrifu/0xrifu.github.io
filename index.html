@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>0xrifu — Security Research</title>
-  <meta name="description" content="0xrifu is a security researcher focused on smart contracts, web/API attack surfaces, and proof-first bug bounty work.">
+  <meta name="description" content="0xrifu is a solo security researcher focused on smart contracts, web/API attack surfaces, and proof-first bug bounty work.">
+  <meta property="og:title" content="0xrifu — Security Research">
+  <meta property="og:description" content="Proof-first security research for smart contracts and web/API surfaces.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://0xrifu.github.io/">
+  <meta name="twitter:card" content="summary">
   <style>
     :root {
       --bg: #060806;
@@ -20,62 +25,53 @@
       --max: 1140px;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: auto; }
     html, body { overflow-x: clip; }
     body {
       margin: 0;
       background:
-        radial-gradient(circle at 16% -8%, rgba(141, 255, 106, .16), transparent 34rem),
-        radial-gradient(circle at 88% 12%, rgba(255, 209, 102, .08), transparent 28rem),
+        radial-gradient(circle at 16% -8%, rgba(141, 255, 106, .13), transparent 34rem),
         linear-gradient(180deg, #060806 0%, #090d08 52%, #060806 100%);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.55;
     }
-    #field { display: none; }
-    .wrap { position: relative; z-index: 1; width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
     a { color: inherit; }
     a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
     header {
-      position: sticky; top: 0; z-index: 5;
       display: flex; align-items: center; justify-content: space-between; gap: 20px;
-      padding: 18px 0; backdrop-filter: blur(14px);
-      background: linear-gradient(180deg, rgba(6,8,6,.88), rgba(6,8,6,.58));
-      border-bottom: 1px solid rgba(38,54,38,.55);
+      padding: 24px 0 18px; border-bottom: 1px solid rgba(38,54,38,.55);
     }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 850; letter-spacing: -.03em; text-decoration: none; }
     .mark {
       width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 13px;
       display: grid; place-items: center; background: var(--panel); color: var(--accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px;
-      box-shadow: 0 0 28px rgba(141,255,106,.12);
     }
     nav { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
     nav a { text-decoration: none; }
     nav a:hover { color: var(--text); }
-    .hero { padding: 76px 0 56px; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(320px, .98fr);
+      gap: 34px; align-items: center; padding: 68px 0 56px;
+    }
     .kicker {
       color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 18px;
     }
     h1 {
-      max-width: 860px; margin: 0; font-size: clamp(46px, 8vw, 96px); line-height: .94;
+      max-width: 760px; margin: 0; font-size: clamp(46px, 7vw, 88px); line-height: .95;
       letter-spacing: -.068em; font-weight: 930;
     }
-    .lede { max-width: 730px; color: var(--muted); font-size: clamp(18px, 2.4vw, 23px); margin: 26px 0 0; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
-    .button {
-      display: inline-flex; align-items: center; justify-content: center; min-height: 47px;
-      padding: 0 19px; border-radius: 999px; border: 1px solid var(--line);
-      text-decoration: none; font-weight: 780; background: rgba(12,17,12,.86); color: var(--text);
-      transition: border-color .18s ease, background .18s ease;
-      cursor: pointer; font: inherit;
+    .lede { max-width: 680px; color: var(--muted); font-size: clamp(18px, 2.3vw, 22px); margin: 24px 0 0; }
+    .hero-proof { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+    .pill {
+      border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px;
+      color: var(--muted); background: rgba(12,17,12,.82); font-size: 13px; font-weight: 700;
     }
-    .button:hover { border-color: var(--accent); }
-    .button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .terminal {
-      margin-top: 34px; border: 1px solid var(--line); border-radius: var(--radius);
-      background: rgba(8,12,8,.82); overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.32);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: rgba(8,12,8,.88); overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.28);
     }
     .terminal-bar {
       display: flex; align-items: center; gap: 8px; padding: 13px 16px;
@@ -83,24 +79,28 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;
     }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-    .dot.live { background: var(--accent); box-shadow: 0 0 16px rgba(141,255,106,.7); }
+    .dot.live { background: var(--accent); }
     .terminal-body {
-      padding: 20px; min-height: 168px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px;
+      padding: 18px; min-height: 238px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px;
     }
-    .terminal-body p { margin: 0 0 10px; color: var(--muted); }
+    .terminal-body p { margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; }
     .terminal-body .cmd { color: var(--accent); }
-    .cursor::after { content: ""; }
+    .console-output { color: var(--text) !important; min-height: 44px; }
+    .console-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 18px 18px; }
+    .console-button {
+      border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px;
+      background: var(--panel); color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 750;
+    }
+    .console-button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0 0; }
     .card {
       background: linear-gradient(180deg, rgba(16,23,15,.94), rgba(12,17,12,.94));
       border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
-      transition: border-color .2s ease;
     }
-    .card:hover { border-color: rgba(141,255,106,.72); }
     .card h2, .card h3 { margin: 0 0 10px; letter-spacing: -.03em; }
     .card p { color: var(--muted); margin: 0; }
-    section { padding: 60px 0; border-top: 1px solid var(--line); }
+    section { padding: 58px 0; border-top: 1px solid var(--line); }
     .section-head { display: grid; grid-template-columns: .85fr 1.15fr; gap: 28px; margin-bottom: 28px; }
     .section-head h2 { margin: 0; font-size: clamp(31px, 4vw, 50px); line-height: 1; letter-spacing: -.052em; }
     .section-head p { margin: 0; color: var(--muted); font-size: 18px; }
@@ -111,17 +111,11 @@
     }
     .row strong { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
     .row p { margin: 0; color: var(--muted); }
-    .steps { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
-    .step-buttons { display: grid; gap: 10px; }
-    .step-button {
-      text-align: left; border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px;
-      background: rgba(12,17,12,.82); color: var(--muted); cursor: pointer; font: inherit;
-      transition: border-color .18s ease, color .18s ease, background .18s ease;
+    .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .process-card .num {
+      color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; font-weight: 800; margin-bottom: 12px;
     }
-    .step-button:hover { color: var(--text); }
-    .step-button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 800; }
-    .step-panel { min-height: 230px; }
-    .step-panel .tag { margin-top: 0; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
     .filter {
       border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px;
@@ -129,13 +123,27 @@
     }
     .filter[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .work a { text-decoration: none; }
     .work [hidden] { display: none; }
-    .tag {
-      display: inline-block; margin-top: 16px; color: var(--warn); font-size: 13px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    .project { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+    .project:hover { border-color: rgba(141,255,106,.72); }
+    .meta {
+      display: flex; gap: 8px; flex-wrap: wrap; color: var(--warn);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
     }
-    .reveal, .reveal.visible { opacity: 1; transform: none; }
+    .meta span { border: 1px solid rgba(255,209,102,.28); border-radius: 999px; padding: 4px 8px; }
+    .detail { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .detail li { color: var(--muted); }
+    .detail b { color: var(--text); }
+    .diagram {
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+      background: rgba(6,8,6,.55); color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .project-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+    .project-links a { color: var(--accent); font-weight: 800; text-decoration: none; }
+    .project-links a:hover { text-decoration: underline; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .contact-card {
       max-width: 760px; margin: 0 auto; text-align: center;
       background: linear-gradient(180deg, rgba(16,23,15,.94), rgba(12,17,12,.94));
@@ -143,29 +151,32 @@
     }
     .contact-card h2 { margin: 0 0 12px; font-size: clamp(31px, 4vw, 50px); line-height: 1; letter-spacing: -.052em; }
     .contact-card p { margin: 0 auto; max-width: 560px; color: var(--muted); font-size: 18px; }
+    .email-text { margin-top: 16px !important; color: var(--text) !important; font-weight: 800; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
     .contact-actions { justify-content: center; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 47px;
+      padding: 0 19px; border-radius: 999px; border: 1px solid var(--line);
+      text-decoration: none; font-weight: 780; background: rgba(12,17,12,.86); color: var(--text);
+      transition: border-color .18s ease, background .18s ease;
+    }
+    .button:hover { border-color: var(--accent); }
+    .button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     footer { padding: 42px 0 56px; border-top: 1px solid var(--line); color: var(--muted); }
     .footer-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-    .toast {
-      position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 16px); z-index: 10;
-      background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 11px 16px;
-      font-weight: 820; opacity: 0; pointer-events: none; transition: opacity .2s ease;
-      box-shadow: 0 18px 44px rgba(0,0,0,.34);
-    }
-    .toast.show { opacity: 1; }
-    @media (max-width: 840px) {
-      .grid, .work, .section-head, .steps { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      .hero, .grid, .work, .section-head, .about-grid { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
       .row { grid-template-columns: 1fr; gap: 8px; }
-      .hero { padding-top: 46px; }
+      .hero { padding-top: 44px; }
       nav { display: none; }
-      .step-buttons { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .process-grid { grid-template-columns: 1fr; }
+      .terminal-body { font-size: 13px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .button, .card, .reveal, .step-button, .toast { transition: none; }
-      .button:hover, .card:hover, .step-button:hover { transform: none; }
-      .reveal { opacity: 1; transform: none; }
-      .cursor::after { animation: none; }
+      .button, .console-button, .filter { transition: none; }
     }
   </style>
 </head>
@@ -177,41 +188,55 @@
         <a href="#services">Services</a>
         <a href="#process">Process</a>
         <a href="#work">Work</a>
+        <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
-        <p class="kicker">Security research · EVM · Web/API</p>
-        <h1 id="hero-title">Proof before payout.</h1>
-        <p class="lede">I hunt fund-threatening bugs in smart contracts and web/API surfaces, then prove impact locally before anything is reported.</p>
-        <div class="terminal reveal" aria-label="Research workflow terminal">
-          <div class="terminal-bar"><span class="dot live"></span><span class="dot"></span><span class="dot"></span><span>0xrifu — hunt console</span></div>
-          <div class="terminal-body">
-            <p><span class="cmd">$</span> freeze scope --official-assets --known-issues</p>
-            <p><span class="cmd">$</span> model invariants --actors --assets --trust-boundaries</p>
-            <p><span class="cmd">$</span> break state --edge-balances --stale-prices --permission-seams</p>
-            <p><span class="cmd">$</span> prove locally --fork --harness --read-only</p>
+        <div>
+          <p class="kicker">Security research · EVM · Web/API</p>
+          <h1 id="hero-title">Proof before payout.</h1>
+          <p class="lede">I hunt fund-threatening bugs in smart contracts and web/API surfaces, then prove impact locally before anything is reported.</p>
+          <div class="hero-proof" aria-label="Proof points">
+            <span class="pill">Local fork proof</span>
+            <span class="pill">Scope frozen first</span>
+            <span class="pill">No scanner spam</span>
           </div>
         </div>
-        <div class="grid" aria-label="Focus areas">
-          <article class="card tilt reveal">
-            <h2>Invariants first</h2>
-            <p>Start from what must always be true, then attack the state transitions that can break it.</p>
-          </article>
-          <article class="card tilt reveal">
-            <h2>Local proof</h2>
-            <p>Forks, harnesses, and read-only checks before claims. No finding without a reproduction path.</p>
-          </article>
-          <article class="card tilt reveal">
-            <h2>Deep radar</h2>
-            <p>Program scope, audit exclusions, gates, saturation, and unsaturated angles — not just listing pages.</p>
-          </article>
+        <div class="terminal" aria-label="Interactive hunt console">
+          <div class="terminal-bar"><span class="dot live"></span><span class="dot"></span><span class="dot"></span><span>0xrifu — hunt console</span></div>
+          <div class="terminal-body">
+            <p><span class="cmd">$</span> <span id="console-command">freeze scope --official-assets --known-issues</span></p>
+            <p class="console-output" id="console-output">Scope locked. Known issues and payout gates checked before testing.</p>
+            <p><span class="cmd">$</span> prove locally --fork --harness --read-only</p>
+          </div>
+          <div class="console-actions" aria-label="Hunt console commands">
+            <button class="console-button" type="button" aria-pressed="true" data-console="freeze">freeze</button>
+            <button class="console-button" type="button" aria-pressed="false" data-console="model">model</button>
+            <button class="console-button" type="button" aria-pressed="false" data-console="break">break</button>
+            <button class="console-button" type="button" aria-pressed="false" data-console="prove">prove</button>
+          </div>
         </div>
       </section>
 
-      <section id="services" class="reveal">
+      <div class="grid" aria-label="Focus areas">
+        <article class="card">
+          <h2>Invariants first</h2>
+          <p>Start from what must always be true, then attack the state transitions that can break it.</p>
+        </article>
+        <article class="card">
+          <h2>Local proof</h2>
+          <p>Forks, harnesses, and read-only checks before claims. No finding without a reproduction path.</p>
+        </article>
+        <article class="card">
+          <h2>Deep radar</h2>
+          <p>Program scope, audit exclusions, gates, saturation, and unsaturated angles — not just listing pages.</p>
+        </article>
+      </div>
+
+      <section id="services">
         <div class="section-head">
           <h2>Services</h2>
           <p>Focused reviews for teams that want attacker-shaped answers, not scanner noise.</p>
@@ -232,30 +257,23 @@
         </div>
       </section>
 
-      <section id="process" class="reveal">
+      <section id="process">
         <div class="section-head">
           <h2>Process</h2>
-          <p>Click through the hunt. Every target gets the same discipline: freeze, model, break, prove.</p>
+          <p>Every target gets the same discipline: freeze, model, break, prove.</p>
         </div>
-        <div class="steps">
-          <div class="step-buttons" role="tablist" aria-label="Hunt process steps">
-            <button class="step-button" type="button" role="tab" aria-selected="true" data-step="freeze">01 Freeze</button>
-            <button class="step-button" type="button" role="tab" aria-selected="false" data-step="model">02 Model</button>
-            <button class="step-button" type="button" role="tab" aria-selected="false" data-step="break">03 Break</button>
-            <button class="step-button" type="button" role="tab" aria-selected="false" data-step="prove">04 Prove</button>
-          </div>
-          <article class="card step-panel" id="step-panel" aria-live="polite">
-            <span class="tag" id="step-tag">scope</span>
-            <h3 id="step-title">Freeze the target</h3>
-            <p id="step-copy">Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.</p>
-          </article>
+        <div class="process-grid">
+          <article class="card process-card"><div class="num">01 · SCOPE</div><h3>Freeze the target</h3><p>Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.</p></article>
+          <article class="card process-card"><div class="num">02 · INVARIANTS</div><h3>Model what must hold</h3><p>Actors, assets, trust boundaries, and invariants are written down before code paths are chased.</p></article>
+          <article class="card process-card"><div class="num">03 · ATTACK</div><h3>Break the state</h3><p>Attack state over time: edge balances, stale prices, permission seams, and cross-contract ordering.</p></article>
+          <article class="card process-card"><div class="num">04 · EVIDENCE</div><h3>Prove the impact</h3><p>Local fork or harness proof, explicit prerequisites, attacker gain, and a fix path an engineer can act on.</p></article>
         </div>
       </section>
 
-      <section id="work" class="reveal">
+      <section id="work">
         <div class="section-head">
           <h2>Selected work</h2>
-          <p>Public tools and builds that show the working style: narrow scope, runnable proof, and clear limits.</p>
+          <p>Public builds and tools with direct proof links. Status is stated plainly; pending work is not dressed up as a win.</p>
         </div>
         <div class="filters" aria-label="Filter selected work">
           <button class="filter" type="button" aria-pressed="true" data-filter="all">All</button>
@@ -263,19 +281,98 @@
           <button class="filter" type="button" aria-pressed="false" data-filter="tool">Tools</button>
         </div>
         <div class="work">
-          <a href="https://github.com/0xrifu/agent-spend-guard" data-kind="build"><article class="card tilt"><h3>Agent Spend Guard</h3><p>Terminal 3 grant build for guarded agent spending, with deployment proof in the project record.</p><span class="tag">build · guardrails</span></article></a>
-          <a href="https://github.com/0xrifu/allowance-guardian" data-kind="build"><article class="card tilt"><h3>Allowance Guardian</h3><p>Reactive Omni build focused on token allowance risk and user-side protection flows.</p><span class="tag">build · allowances</span></article></a>
-          <a href="https://github.com/0xrifu/forkproof-kit" data-kind="tool"><article class="card tilt"><h3>ForkProof Kit</h3><p>Small kit for turning fork evidence into a report-ready proof package.</p><span class="tag">tool · fork proof</span></article></a>
-          <a href="https://github.com/0xrifu/scope-freeze-check" data-kind="tool"><article class="card tilt"><h3>Scope Freeze Check</h3><p>Micro-tool for freezing bounty scope before a hunt starts.</p><span class="tag">tool · scope</span></article></a>
+          <article class="card project" data-kind="build">
+            <div class="meta"><span>2026</span><span>Grant build</span><span>Under review</span></div>
+            <h3>Agent Spend Guard</h3>
+            <p>Privacy-preserving spending-policy guard for AI agents on Terminal 3 TEE.</p>
+            <ul class="detail">
+              <li><b>Problem:</b> agent wallets need spending limits without exposing sensitive intent.</li>
+              <li><b>Approach:</b> policy checks inside a TEE-oriented guard flow.</li>
+              <li><b>Stack:</b> Rust, Terminal 3.</li>
+              <li><b>Limit:</b> grant result is still pending; no payout claimed.</li>
+            </ul>
+            <div class="diagram">agent request → policy guard → allow / deny → spend</div>
+            <div class="project-links">
+              <a href="https://github.com/0xrifu/agent-spend-guard">View on GitHub →</a>
+              <a href="https://dorahacks.io/build/52758">Proof: DoraHacks build →</a>
+            </div>
+          </article>
+
+          <article class="card project" data-kind="build">
+            <div class="meta"><span>2026</span><span>Buildathon entry</span><span>Submitted</span></div>
+            <h3>Allowance Guardian</h3>
+            <p>Reactive contract concept for revoking dangerous ERC-20 approvals automatically.</p>
+            <ul class="detail">
+              <li><b>Problem:</b> stale token approvals leave wallets exposed after the original action ends.</li>
+              <li><b>Approach:</b> reactive guard flow for allowance risk and revocation.</li>
+              <li><b>Stack:</b> Solidity, Reactive Omni.</li>
+              <li><b>Limit:</b> buildathon judging outcome is not claimed as a win.</li>
+            </ul>
+            <div class="diagram">approval risk → guardian check → revoke path</div>
+            <div class="project-links">
+              <a href="https://github.com/0xrifu/allowance-guardian">View on GitHub →</a>
+              <a href="https://dorahacks.io/build/52203">Proof: DoraHacks build →</a>
+            </div>
+          </article>
+
+          <article class="card project" data-kind="tool">
+            <div class="meta"><span>2026</span><span>Public repo</span><span>Release</span></div>
+            <h3>ForkProof Kit</h3>
+            <p>Scope-freeze and filing-gate templates for smart-contract bug bounty and audit-contest researchers.</p>
+            <ul class="detail">
+              <li><b>Problem:</b> fork evidence often arrives without scope, prerequisites, or filing discipline.</li>
+              <li><b>Approach:</b> templates that force proof, limits, and report readiness into one package.</li>
+              <li><b>Stack:</b> Markdown templates, Foundry-oriented workflow.</li>
+              <li><b>Limit:</b> a kit, not a substitute for manual triage.</li>
+            </ul>
+            <div class="diagram">scope freeze → fork proof → filing gate → report</div>
+            <div class="project-links">
+              <a href="https://github.com/0xrifu/forkproof-kit">View on GitHub →</a>
+            </div>
+          </article>
+
+          <article class="card project" data-kind="tool">
+            <div class="meta"><span>2026</span><span>Public repo</span><span>1 star</span></div>
+            <h3>Scope Freeze Check</h3>
+            <p>Tiny checker for bug-bounty scope-freeze notes.</p>
+            <ul class="detail">
+              <li><b>Problem:</b> hunts drift when scope, exclusions, and payout gates are not frozen first.</li>
+              <li><b>Approach:</b> small checker for scope-freeze notes before testing starts.</li>
+              <li><b>Stack:</b> Python.</li>
+              <li><b>Limit:</b> checks notes, not live program eligibility.</li>
+            </ul>
+            <div class="diagram">program page → scope note → freeze check</div>
+            <div class="project-links">
+              <a href="https://github.com/0xrifu/scope-freeze-check">View on GitHub →</a>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section id="contact" class="reveal">
+      <section id="about">
+        <div class="section-head">
+          <h2>About</h2>
+          <p>I work solo and keep claims tied to evidence. If a result is pending, it stays labeled pending.</p>
+        </div>
+        <div class="about-grid">
+          <article class="card">
+            <h3>Credentials</h3>
+            <p>Security research across EVM smart contracts and web/API surfaces, with local fork proof before reporting and explicit prerequisites in every claim.</p>
+          </article>
+          <article class="card">
+            <h3>Public proof</h3>
+            <p>2026: Agent Spend Guard submitted to the Terminal 3 grant track and under review. 2026: Allowance Guardian submitted as a Reactive Omni buildathon entry. Public tools are linked above with repo names matching each card.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact">
         <div class="contact-card">
           <h2>Contact</h2>
           <p>Send the target, scope link, and the risk you want checked. If the fit is wrong, I will say so plainly.</p>
+          <p class="email-text">wdesu553@gmail.com</p>
           <div class="actions contact-actions">
-            <a class="button primary" href="mailto:wdesu553@gmail.com">Contact Us</a>
+            <a class="button primary" href="mailto:wdesu553@gmail.com">Contact me</a>
             <a class="button" href="https://github.com/0xrifu">GitHub 0xrifu</a>
             <a class="button" href="https://x.com/0xrifuu">X @0xrifuu</a>
           </div>
@@ -291,29 +388,41 @@
     </footer>
   </div>
   <script>
-    const stepData = {
-      freeze: ['scope', 'Freeze the target', 'Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.'],
-      model: ['invariants', 'Model what must hold', 'Actors, assets, trust boundaries, and invariants are written down before code paths are chased.'],
-      break: ['attack', 'Break the state', 'Attack state over time: edge balances, stale prices, permission seams, and cross-contract ordering.'],
-      prove: ['evidence', 'Prove the impact', 'Local fork or harness proof, explicit prerequisites, attacker gain, and a fix path an engineer can act on.']
+    const consoleData = {
+      freeze: ['freeze scope --official-assets --known-issues', 'Scope locked. Known issues and payout gates checked before testing.'],
+      model: ['model invariants --actors --assets --trust-boundaries', 'Invariants written. The attack surface is now a state problem.'],
+      break: ['break state --edge-balances --stale-prices --permission-seams', 'Edge states queued. Weak transitions get tested before claims.'],
+      prove: ['prove locally --fork --harness --read-only', 'Proof stays local until impact, prerequisites, and limits are clear.']
     };
-    const stepButtons = document.querySelectorAll('.step-button');
-    const stepTag = document.getElementById('step-tag');
-    const stepTitle = document.getElementById('step-title');
-    const stepCopy = document.getElementById('step-copy');
-    stepButtons.forEach((button) => {
+    const consoleButtons = document.querySelectorAll('.console-button');
+    const consoleCommand = document.getElementById('console-command');
+    const consoleOutput = document.getElementById('console-output');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let typingTimer = null;
+    const typeConsole = (text) => {
+      if (!consoleOutput) return;
+      if (reduced) { consoleOutput.textContent = text; return; }
+      window.clearInterval(typingTimer);
+      let index = 0;
+      consoleOutput.textContent = '';
+      typingTimer = window.setInterval(() => {
+        index += 1;
+        consoleOutput.textContent = text.slice(0, index);
+        if (index >= text.length) window.clearInterval(typingTimer);
+      }, 16);
+    };
+    consoleButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        stepButtons.forEach((item) => item.setAttribute('aria-selected', 'false'));
-        button.setAttribute('aria-selected', 'true');
-        const data = stepData[button.dataset.step];
-        stepTag.textContent = data[0];
-        stepTitle.textContent = data[1];
-        stepCopy.textContent = data[2];
+        consoleButtons.forEach((item) => item.setAttribute('aria-pressed', 'false'));
+        button.setAttribute('aria-pressed', 'true');
+        const data = consoleData[button.dataset.console];
+        consoleCommand.textContent = data[0];
+        typeConsole(data[1]);
       });
     });
 
     const filters = document.querySelectorAll('.filter');
-    const workItems = document.querySelectorAll('.work a[data-kind]');
+    const workItems = document.querySelectorAll('.work [data-kind]');
     filters.forEach((button) => {
       button.addEventListener('click', () => {
         filters.forEach((item) => item.setAttribute('aria-pressed', 'false'));
@@ -324,7 +433,6 @@
         });
       });
     });
-
   </script>
 </body>
 </html>
