@@ -136,6 +136,14 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     .reveal, .reveal.visible { opacity: 1; transform: none; }
+    .contact-card {
+      max-width: 760px; margin: 0 auto; text-align: center;
+      background: linear-gradient(180deg, rgba(16,23,15,.94), rgba(12,17,12,.94));
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 34px 26px;
+    }
+    .contact-card h2 { margin: 0 0 12px; font-size: clamp(31px, 4vw, 50px); line-height: 1; letter-spacing: -.052em; }
+    .contact-card p { margin: 0 auto; max-width: 560px; color: var(--muted); font-size: 18px; }
+    .contact-actions { justify-content: center; }
     footer { padding: 42px 0 56px; border-top: 1px solid var(--line); color: var(--muted); }
     .footer-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
     .toast {
@@ -268,15 +276,14 @@
       </section>
 
       <section id="contact" class="reveal">
-        <div class="section-head">
+        <div class="contact-card">
           <h2>Contact</h2>
           <p>Send the target, scope link, and the risk you want checked. If the fit is wrong, I will say so plainly.</p>
-        </div>
-        <div class="actions">
-          <a class="button primary" href="mailto:wdesu553@gmail.com">Contact Us</a>
-          <button class="button" type="button" id="copy-email">Copy email</button>
-          <a class="button" href="https://github.com/0xrifu">GitHub 0xrifu</a>
-          <a class="button" href="https://x.com/0xrifuu">X @0xrifuu</a>
+          <div class="actions contact-actions">
+            <a class="button primary" href="mailto:wdesu553@gmail.com">Contact Us</a>
+            <a class="button" href="https://github.com/0xrifu">GitHub 0xrifu</a>
+            <a class="button" href="https://x.com/0xrifuu">X @0xrifuu</a>
+          </div>
         </div>
       </section>
     </main>
@@ -288,7 +295,6 @@
       </div>
     </footer>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite">Email copied</div>
   <script>
     const stepData = {
       freeze: ['scope', 'Freeze the target', 'Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.'],
@@ -323,18 +329,6 @@
         });
       });
     });
-
-    const toast = document.getElementById('toast');
-    const copyButton = document.getElementById('copy-email');
-    if (copyButton && navigator.clipboard) {
-      copyButton.addEventListener('click', async () => {
-        await navigator.clipboard.writeText('wdesu553@gmail.com');
-        toast.classList.add('show');
-        window.setTimeout(() => toast.classList.remove('show'), 1800);
-      });
-    } else if (copyButton) {
-      copyButton.hidden = true;
-    }
 
   </script>
 </body>
