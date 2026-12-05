@@ -10,6 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://0xrifu.github.io/">
   <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#060806">
   <script>document.documentElement.classList.add('js');</script>
   <style>
     :root {
@@ -17,12 +18,12 @@
       --panel: #0c110c;
       --panel-2: #10170f;
       --text: #f2f7ee;
-      --muted: #aebda9;
-      --line: #263626;
-      --accent: #8dff6a;
+      --muted: #a7b8a4;
+      --line: #243524;
+      --accent: #7ee787;
       --accent-ink: #10230d;
       --warn: #ffd166;
-      --radius: 20px;
+      --radius: 16px;
       --max: 1140px;
     }
     * { box-sizing: border-box; }
@@ -30,10 +31,10 @@
     body {
       margin: 0;
       background:
-        radial-gradient(circle at 16% -8%, rgba(141, 255, 106, .16), transparent 34rem),
-        radial-gradient(circle at 92% 18%, rgba(255, 209, 102, .08), transparent 28rem),
-        linear-gradient(rgba(141,255,106,.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(141,255,106,.035) 1px, transparent 1px),
+        radial-gradient(circle at 16% -8%, rgba(126, 231, 135, .10), transparent 34rem),
+        radial-gradient(circle at 92% 18%, rgba(255, 209, 102, .04), transparent 28rem),
+        linear-gradient(rgba(126,231,135,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126,231,135,.02) 1px, transparent 1px),
         linear-gradient(180deg, #060806 0%, #090d08 52%, #060806 100%);
       background-size: auto, auto, 48px 48px, 48px 48px, auto;
       color: var(--text);
@@ -67,9 +68,10 @@
     .hero-copy { position: relative; }
     .hero-copy::before {
       content: ""; position: absolute; inset: -28px auto auto -28px; width: 180px; height: 180px;
-      border-left: 1px solid rgba(141,255,106,.28); border-top: 1px solid rgba(141,255,106,.28); pointer-events: none;
+      border-left: 1px solid rgba(126,231,135,.28); border-top: 1px solid rgba(126,231,135,.28); pointer-events: none;
     }
-    h1 span { color: var(--accent); text-shadow: 0 0 34px rgba(141,255,106,.28); }
+    h1 span { color: var(--accent); }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
     .kicker {
       color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 18px;
@@ -87,18 +89,18 @@
     .terminal {
       position: relative; border: 1px solid var(--line); border-radius: var(--radius);
       background: linear-gradient(180deg, rgba(16,23,15,.96), rgba(8,12,8,.94)); overflow: hidden;
-      box-shadow: 0 1px 0 rgba(242,247,238,.06) inset, 14px 14px 0 rgba(141,255,106,.07), 0 24px 70px rgba(0,0,0,.28);
+      box-shadow: 0 1px 0 rgba(242,247,238,.06) inset, 0 18px 48px rgba(0,0,0,.24);
     }
     .terminal::after {
       content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: repeating-linear-gradient(180deg, rgba(242,247,238,.025) 0 1px, transparent 1px 5px);
+      background: repeating-linear-gradient(180deg, rgba(242,247,238,.014) 0 1px, transparent 1px 5px);
     }
     .cursor { display: inline-block; width: 8px; height: 1em; margin-left: 4px; vertical-align: -.15em; background: var(--accent); animation: blink 1s steps(2, start) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
     .console-evidence { color: var(--warn) !important; }
     .proof-meter { display: flex; gap: 6px; padding: 0 18px 14px; }
     .proof-meter span { height: 4px; flex: 1; border-radius: 999px; background: var(--line); transition: background .25s ease, box-shadow .25s ease; }
-    .proof-meter span.on { background: var(--accent); box-shadow: 0 0 14px rgba(141,255,106,.45); }
+    .proof-meter span.on { background: var(--accent); box-shadow: 0 0 14px rgba(126,231,135,.45); }
     .proof-status { padding: 0 18px 16px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
     .terminal-bar {
       display: flex; align-items: center; gap: 8px; padding: 13px 16px;
@@ -116,7 +118,7 @@
     .console-output { color: var(--text) !important; min-height: 44px; }
     .console-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 18px 18px; }
     .console-button {
-      border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; min-height: 44px;
+      border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; min-height: 44px;
       background: var(--panel); color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 750;
     }
     .console-button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -126,12 +128,13 @@
       border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
       transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     }
-    .card:hover, .card:focus-within { transform: translateY(-4px); border-color: rgba(141,255,106,.55); box-shadow: 0 18px 44px rgba(0,0,0,.24); }
+    .card:hover, .card:focus-within { transform: translateY(-2px); border-color: rgba(126,231,135,.45); box-shadow: 0 14px 34px rgba(0,0,0,.2); }
     .card h2, .card h3 { margin: 0 0 10px; letter-spacing: -.03em; }
     .card p { color: var(--muted); margin: 0; }
     section { padding: clamp(44px, 7vw, 72px) 0; border-top: 1px solid var(--line); }
     .section-head { display: grid; grid-template-columns: .85fr 1.15fr; gap: 28px; margin-bottom: 32px; }
-    .section-head h2 { margin: 0; font-size: clamp(31px, 4vw, 50px); line-height: 1; letter-spacing: -.052em; text-wrap: balance; }
+    .section-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+    .section-head h2::before { content: ""; display: block; width: 36px; height: 3px; border-radius: 999px; background: var(--accent); margin-bottom: 14px; }
     .section-head p { margin: 0; color: var(--muted); font-size: 18px; max-width: 58ch; text-wrap: pretty; }
     #case-study .project { border-top: 3px solid var(--accent); }
     .list { display: grid; gap: 12px; }
@@ -140,7 +143,7 @@
       border: 1px solid var(--line); border-radius: var(--radius); background: rgba(12,17,12,.76);
       transition: border-color .2s ease, background .2s ease;
     }
-    .row:hover { border-color: rgba(141,255,106,.5); background: rgba(16,23,15,.9); }
+    .row:hover { border-color: rgba(126,231,135,.5); background: rgba(16,23,15,.9); }
     .row strong { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
     .row p { margin: 0; color: var(--muted); }
     .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -149,12 +152,14 @@
       font-size: 13px; font-weight: 800; margin-bottom: 12px;
     }
     .process-card { width: 100%; text-align: left; color: var(--text); cursor: pointer; font: inherit; }
+    .phase-title { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 10px; }
+    .phase-text { display: block; color: var(--muted); }
     .process-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 18px 44px rgba(0,0,0,.24); }
-    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
+    .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
     .js .reveal.in { opacity: 1; transform: none; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
     .filter {
-      border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; min-height: 44px;
+      border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; min-height: 44px;
       background: rgba(12,17,12,.82); color: var(--muted); cursor: pointer; font: inherit; font-weight: 720;
     }
     .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 0 0 12px 0; font-weight: 800; z-index: 10; }
@@ -163,12 +168,13 @@
     .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .work [hidden] { display: none; }
     .project { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
-    .project:hover { border-color: rgba(141,255,106,.72); }
+    .project:hover { border-color: rgba(126,231,135,.72); }
     .meta {
-      display: flex; gap: 8px; flex-wrap: wrap; color: var(--warn);
+      display: flex; gap: 8px; flex-wrap: wrap; color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
     }
-    .meta span { border: 1px solid rgba(255,209,102,.28); border-radius: 999px; padding: 4px 8px; }
+    .meta span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; background: rgba(12,17,12,.55); }
+    .card .meta span:first-child { color: var(--accent); border-color: rgba(126,231,135,.4); }
     .detail { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .detail li { color: var(--muted); }
     .detail b { color: var(--text); }
@@ -194,7 +200,7 @@
     .contact-actions { justify-content: center; }
     .button {
       display: inline-flex; align-items: center; justify-content: center; min-height: 47px;
-      padding: 0 19px; border-radius: 999px; border: 1px solid var(--line);
+      padding: 0 19px; border-radius: 12px; border: 1px solid var(--line);
       text-decoration: none; font-weight: 780; background: rgba(12,17,12,.86); color: var(--text);
       transition: border-color .18s ease, background .18s ease;
     }
@@ -243,6 +249,10 @@
           <p class="kicker">Security research · EVM · Web/API</p>
           <h1 id="hero-title">Proof before <span>payout.</span></h1>
           <p class="lede">I hunt fund-threatening bugs in smart contracts and web/API surfaces, then prove impact locally before anything is reported.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#work">View selected work</a>
+            <a class="button" href="#hire">Engagement options</a>
+          </div>
           <div class="hero-proof" aria-label="Proof points">
             <span class="pill">Local fork proof</span>
             <span class="pill">Scope frozen first</span>
@@ -343,10 +353,10 @@
           <p>Every target gets the same discipline: freeze, model, break, prove.</p>
         </div>
         <div class="process-grid" aria-label="Interactive process phases">
-          <button class="card process-card" type="button" aria-pressed="true" data-console="freeze"><span class="num">SCOPE</span><h3>Freeze the target</h3><p>Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.</p></button>
-          <button class="card process-card" type="button" aria-pressed="false" data-console="model"><span class="num">INVARIANTS</span><h3>Model what must hold</h3><p>Actors, assets, trust boundaries, and invariants are written down before code paths are chased.</p></button>
-          <button class="card process-card" type="button" aria-pressed="false" data-console="break"><span class="num">ATTACK</span><h3>Break the state</h3><p>Attack state over time: edge balances, stale prices, permission seams, and cross-contract ordering.</p></button>
-          <button class="card process-card" type="button" aria-pressed="false" data-console="prove"><span class="num">EVIDENCE</span><h3>Prove the impact</h3><p>Local fork or harness proof, explicit prerequisites, attacker gain, and a fix path an engineer can act on.</p></button>
+          <button class="card process-card" type="button" aria-pressed="true" data-console="freeze"><span class="num">SCOPE</span><span class="phase-title">Freeze the target</span><span class="phase-text">Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.</span></button>
+          <button class="card process-card" type="button" aria-pressed="false" data-console="model"><span class="num">INVARIANTS</span><span class="phase-title">Model what must hold</span><span class="phase-text">Actors, assets, trust boundaries, and invariants are written down before code paths are chased.</span></button>
+          <button class="card process-card" type="button" aria-pressed="false" data-console="break"><span class="num">ATTACK</span><span class="phase-title">Break the state</span><span class="phase-text">Attack state over time: edge balances, stale prices, permission seams, and cross-contract ordering.</span></button>
+          <button class="card process-card" type="button" aria-pressed="false" data-console="prove"><span class="num">EVIDENCE</span><span class="phase-title">Prove the impact</span><span class="phase-text">Local fork or harness proof, explicit prerequisites, attacker gain, and a fix path an engineer can act on.</span></button>
         </div>
       </section>
 
@@ -488,7 +498,7 @@
     <footer>
       <div class="footer-grid">
         <span>0xrifu — security research</span>
-        <span>Proof first. No scanner spam.</span>
+        <span>Authorized targets only · Proof first</span>
       </div>
     </footer>
   </div>
@@ -499,7 +509,6 @@
       break: ['break state --edge-balances --stale-prices --permission-seams', 'Edge states queued. Weak transitions get tested before claims.', 3, 'Phase 3 of 4 · edge states queued', 'evidence: edge-state matrix + attack path'],
       prove: ['prove locally --fork --harness --read-only', 'Proof stays local until impact, prerequisites, and limits are clear.', 4, 'Phase 4 of 4 · proof local', 'evidence: fork harness + prerequisites']
     };
-    const phaseKeys = Object.keys(consoleData);
     const proofSegments = document.querySelectorAll('.proof-meter span');
     const proofStatus = document.getElementById('proof-status');
     const consoleButtons = document.querySelectorAll('.console-button');
@@ -507,11 +516,8 @@
     const consoleCommand = document.getElementById('console-command');
     const consoleOutput = document.getElementById('console-output');
     const consoleEvidence = document.getElementById('console-evidence');
-    const terminal = document.querySelector('.terminal');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let typingTimer = null;
-    let cycleTimer = null;
-    let userTouchedConsole = false;
     const typeConsole = (text) => {
       if (!consoleOutput) return;
       if (reduced) { consoleOutput.textContent = text; return; }
@@ -535,23 +541,9 @@
       if (proofStatus) proofStatus.textContent = data[3];
       if (consoleEvidence) consoleEvidence.textContent = data[4];
     };
-    const stopCycle = () => { userTouchedConsole = true; window.clearInterval(cycleTimer); };
     [...consoleButtons, ...processButtons].forEach((button) => {
-      button.addEventListener('click', () => { stopCycle(); setPhase(button.dataset.console); });
+      button.addEventListener('click', () => setPhase(button.dataset.console));
     });
-    if (terminal) {
-      terminal.addEventListener('pointerenter', stopCycle);
-      terminal.addEventListener('focusin', stopCycle);
-    }
-    if (!reduced) {
-      let phaseIndex = 0;
-      cycleTimer = window.setInterval(() => {
-        if (userTouchedConsole) return;
-        phaseIndex = (phaseIndex + 1) % phaseKeys.length;
-        setPhase(phaseKeys[phaseIndex]);
-      }, 3600);
-    }
-
     const progress = document.querySelector('.scroll-progress');
     const updateProgress = () => {
       if (!progress) return;
