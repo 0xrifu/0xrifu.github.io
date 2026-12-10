@@ -137,6 +137,7 @@
     .section-head h2::before { content: ""; display: block; width: 36px; height: 3px; border-radius: 999px; background: var(--accent); margin-bottom: 14px; }
     .section-head p { margin: 0; color: var(--muted); font-size: 18px; max-width: 58ch; text-wrap: pretty; }
     #case-study .project { border-top: 3px solid var(--accent); }
+    #case-study .project + .project { margin-top: 16px; }
     .list { display: grid; gap: 12px; }
     .row {
       display: grid; grid-template-columns: 190px 1fr; gap: 20px; padding: 20px;
@@ -443,8 +444,8 @@
 
       <section id="case-study">
         <div class="section-head">
-          <h2>Case study</h2>
-          <p>A public, sanitized example of the filing discipline behind the work.</p>
+          <h2>Case studies</h2>
+          <p>Public, sanitized examples of the filing discipline behind the work.</p>
         </div>
         <article class="card project">
           <div class="meta"><span>2026</span><span>Public case study</span><span>Sanitized</span></div>
@@ -460,6 +461,19 @@
           <div class="project-links">
             <a href="https://github.com/0xrifu/closure-ledger-case-study">View on GitHub →</a>
           </div>
+        </article>
+
+        <article class="card project">
+          <div class="meta"><span>2026</span><span>Independent review</span><span>Partial coverage</span></div>
+          <h3>Pre-mainnet vault protocol review (ZENTORY)</h3>
+          <p>An independent, static security review of a pre-mainnet HyperEVM vault protocol with ERC-4626-style vaults and a staked signal marketplace.</p>
+          <ul class="detail">
+            <li><b>Scope:</b> 11 in-scope Solidity contracts at a pinned commit — vaults, keeper executor, token, staking, fee distribution, treasury, buyback, signal registry, epoch scoring, and subscription vault — plus integrator surfaces.</li>
+            <li><b>Approach:</b> scope freeze first (which surfaced a payout-terms conflict between the program page and the repo security policy), then threat model, four parallel review lanes, chained and architectural review, and dedup against the internal pentest, Slither report, and audit brief.</li>
+            <li><b>Result:</b> several candidate findings traced to source with prerequisites and mitigation rebuttals; known and documented issues excluded via dedup; a large hypothesis set killed with evidence.</li>
+            <li><b>Limit:</b> static text-only review with no deployed-system interaction; the dynamic proof lane was blocked, so coverage is partial, not clean. Candidate-finding details are withheld, and no bounty, payout, or official audit is claimed.</li>
+          </ul>
+          <div class="diagram">scope freeze → threat model → parallel lanes → dedup → closure ledger</div>
         </article>
       </section>
 
