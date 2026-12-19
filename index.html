@@ -1,626 +1,166 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>0xrifu — Security Research</title>
-  <meta name="description" content="0xrifu is a solo security researcher focused on smart contracts, web/API attack surfaces, and proof-first bug bounty work.">
-  <meta property="og:title" content="0xrifu — Security Research">
-  <meta property="og:description" content="Proof-first security research for smart contracts and web/API surfaces.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://0xrifu.github.io/">
-  <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#060806">
-  <script>document.documentElement.classList.add('js');</script>
-  <style>
-    :root {
-      --bg: #060806;
-      --panel: #0c110c;
-      --panel-2: #10170f;
-      --text: #f2f7ee;
-      --muted: #a7b8a4;
-      --line: #243524;
-      --accent: #7ee787;
-      --accent-ink: #10230d;
-      --warn: #ffd166;
-      --radius: 16px;
-      --max: 1140px;
-    }
-    * { box-sizing: border-box; }
-    html, body { overflow-x: clip; }
-    body {
-      margin: 0;
-      background:
-        radial-gradient(circle at 16% -8%, rgba(126, 231, 135, .10), transparent 34rem),
-        radial-gradient(circle at 92% 18%, rgba(255, 209, 102, .04), transparent 28rem),
-        linear-gradient(rgba(126,231,135,.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(126,231,135,.02) 1px, transparent 1px),
-        linear-gradient(180deg, #060806 0%, #090d08 52%, #060806 100%);
-      background-size: auto, auto, 48px 48px, 48px 48px, auto;
-      color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    .scroll-progress { position: fixed; inset: 0 auto auto 0; height: 3px; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 20; }
-    .wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
-    a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-    header {
-      position: sticky; top: 0; z-index: 15;
-      display: flex; align-items: center; justify-content: space-between; gap: 20px;
-      padding: 18px 0 16px; border-bottom: 1px solid rgba(38,54,38,.55);
-      background: rgba(6,8,6,.82); backdrop-filter: blur(14px);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 850; letter-spacing: -.03em; text-decoration: none; }
-    .mark {
-      width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 13px;
-      display: grid; place-items: center; background: var(--panel); color: var(--accent);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px;
-    }
-    nav { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
-    nav a { text-decoration: none; padding: 6px 2px; border-bottom: 2px solid transparent; }
-    nav a:hover, nav a.active { color: var(--text); border-bottom-color: var(--accent); }
-    .hero {
-      display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(320px, .98fr);
-      gap: 34px; align-items: center; padding: 68px 0 56px;
-    }
-    .hero-copy { position: relative; }
-    .hero-copy::before {
-      content: ""; position: absolute; inset: -28px auto auto -28px; width: 180px; height: 180px;
-      border-left: 1px solid rgba(126,231,135,.28); border-top: 1px solid rgba(126,231,135,.28); pointer-events: none;
-    }
-    h1 span { color: var(--accent); }
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-    .kicker {
-      color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 18px;
-    }
-    h1 {
-      max-width: 760px; margin: 0; font-size: clamp(46px, 7vw, 88px); line-height: .95;
-      letter-spacing: -.068em; font-weight: 930; text-wrap: balance;
-    }
-    .lede { max-width: 62ch; color: var(--muted); font-size: clamp(18px, 2.3vw, 22px); margin: 24px 0 0; text-wrap: pretty; }
-    .hero-proof { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
-    .pill {
-      border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px;
-      color: var(--muted); background: rgba(12,17,12,.82); font-size: 13px; font-weight: 700;
-    }
-    .terminal {
-      position: relative; border: 1px solid var(--line); border-radius: var(--radius);
-      background: linear-gradient(180deg, rgba(16,23,15,.96), rgba(8,12,8,.94)); overflow: hidden;
-      box-shadow: 0 1px 0 rgba(242,247,238,.06) inset, 0 18px 48px rgba(0,0,0,.24);
-    }
-    .terminal::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: repeating-linear-gradient(180deg, rgba(242,247,238,.014) 0 1px, transparent 1px 5px);
-    }
-    .cursor { display: inline-block; width: 8px; height: 1em; margin-left: 4px; vertical-align: -.15em; background: var(--accent); animation: blink 1s steps(2, start) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    .console-evidence { color: var(--warn) !important; }
-    .proof-meter { display: flex; gap: 6px; padding: 0 18px 14px; }
-    .proof-meter span { height: 4px; flex: 1; border-radius: 999px; background: var(--line); transition: background .25s ease, box-shadow .25s ease; }
-    .proof-meter span.on { background: var(--accent); box-shadow: 0 0 14px rgba(126,231,135,.45); }
-    .proof-status { padding: 0 18px 16px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-    .terminal-bar {
-      display: flex; align-items: center; gap: 8px; padding: 13px 16px;
-      border-bottom: 1px solid var(--line); color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;
-    }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-    .dot.live { background: var(--accent); }
-    .terminal-body {
-      padding: 18px; min-height: 238px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px;
-    }
-    .terminal-body p { margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; }
-    .terminal-body .cmd { color: var(--accent); }
-    .console-output { color: var(--text) !important; min-height: 44px; }
-    .console-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 18px 18px; }
-    .console-button {
-      border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; min-height: 44px;
-      background: var(--panel); color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 750;
-    }
-    .console-button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0 0; }
-    .card {
-      background: linear-gradient(180deg, rgba(16,23,15,.94), rgba(12,17,12,.94));
-      border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
-      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-    }
-    .card:hover, .card:focus-within { transform: translateY(-2px); border-color: rgba(126,231,135,.45); box-shadow: 0 14px 34px rgba(0,0,0,.2); }
-    .card h2, .card h3 { margin: 0 0 10px; letter-spacing: -.03em; }
-    .card p { color: var(--muted); margin: 0; }
-    section { padding: clamp(44px, 7vw, 72px) 0; border-top: 1px solid var(--line); }
-    .section-head { display: grid; grid-template-columns: .85fr 1.15fr; gap: 28px; margin-bottom: 32px; }
-    .section-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
-    .section-head h2::before { content: ""; display: block; width: 36px; height: 3px; border-radius: 999px; background: var(--accent); margin-bottom: 14px; }
-    .section-head p { margin: 0; color: var(--muted); font-size: 18px; max-width: 58ch; text-wrap: pretty; }
-    #case-study .project { border-top: 3px solid var(--accent); }
-    #case-study .project + .project { margin-top: 16px; }
-    .list { display: grid; gap: 12px; }
-    .row {
-      display: grid; grid-template-columns: 190px 1fr; gap: 20px; padding: 20px;
-      border: 1px solid var(--line); border-radius: var(--radius); background: rgba(12,17,12,.76);
-      transition: border-color .2s ease, background .2s ease;
-    }
-    .row:hover { border-color: rgba(126,231,135,.5); background: rgba(16,23,15,.9); }
-    .row strong { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
-    .row p { margin: 0; color: var(--muted); }
-    .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .process-card .num {
-      display: block; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px; font-weight: 800; margin-bottom: 12px;
-    }
-    .process-card { width: 100%; text-align: left; color: var(--text); cursor: pointer; font: inherit; }
-    .phase-title { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 10px; }
-    .phase-text { display: block; color: var(--muted); }
-    .process-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 18px 44px rgba(0,0,0,.24); }
-    .js .reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease, transform .45s ease; }
-    .js .reveal.in { opacity: 1; transform: none; }
-    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
-    .filter {
-      border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; min-height: 44px;
-      background: rgba(12,17,12,.82); color: var(--muted); cursor: pointer; font: inherit; font-weight: 720;
-    }
-    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: 10px 16px; border-radius: 0 0 12px 0; font-weight: 800; z-index: 10; }
-    .skip-link:focus { left: 0; }
-    .filter[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .work { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .work [hidden] { display: none; }
-    .project { display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
-    .project:hover { border-color: rgba(126,231,135,.72); }
-    .meta {
-      display: flex; gap: 8px; flex-wrap: wrap; color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
-    }
-    .meta span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; background: rgba(12,17,12,.55); }
-    .card .meta span:first-child { color: var(--accent); border-color: rgba(126,231,135,.4); }
-    .detail { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-    .detail li { color: var(--muted); }
-    .detail b { color: var(--text); }
-    .diagram {
-      border: 1px solid var(--line); border-radius: 14px; padding: 12px;
-      background: rgba(6,8,6,.55); color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
-      overflow-wrap: anywhere;
-    }
-    .project-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
-    .project-links a { color: var(--accent); font-weight: 800; text-decoration: none; }
-    .project-links a:hover { text-decoration: underline; }
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .contact-card {
-      max-width: 760px; margin: 0 auto; text-align: center;
-      background: linear-gradient(180deg, rgba(16,23,15,.94), rgba(12,17,12,.94));
-      border: 1px solid var(--line); border-radius: var(--radius); padding: 34px 26px;
-    }
-    .contact-card h2 { margin: 0 0 12px; font-size: clamp(31px, 4vw, 50px); line-height: 1; letter-spacing: -.052em; }
-    .contact-card p { margin: 0 auto; max-width: 560px; color: var(--muted); font-size: 18px; }
-    .email-text { margin-top: 16px !important; color: var(--text) !important; font-weight: 800; overflow-wrap: anywhere; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
-    .contact-actions { justify-content: center; }
-    .button {
-      display: inline-flex; align-items: center; justify-content: center; min-height: 47px;
-      padding: 0 19px; border-radius: 12px; border: 1px solid var(--line);
-      text-decoration: none; font-weight: 780; background: rgba(12,17,12,.86); color: var(--text);
-      transition: border-color .18s ease, background .18s ease;
-    }
-    .button:hover { border-color: var(--accent); }
-    .button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    footer { padding: 42px 0 56px; border-top: 1px solid var(--line); color: var(--muted); }
-    .footer-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-    @media (max-width: 900px) {
-      .hero, .grid, .work, .section-head, .about-grid { grid-template-columns: 1fr; }
-      .process-grid { grid-template-columns: repeat(2, 1fr); }
-      .row { grid-template-columns: 1fr; gap: 8px; }
-      .hero { padding-top: 44px; }
-      nav { display: none; }
-    }
-    @media (max-width: 560px) {
-      .process-grid { grid-template-columns: 1fr; }
-      .terminal-body { font-size: 13px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .button, .console-button, .filter, .card, .row, .proof-meter span { transition: none; }
-      .cursor { animation: none; }
-      .js .reveal { opacity: 1; transform: none; transition: none; }
-      .card:hover, .card:focus-within { transform: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0xrifu — Security Researcher &amp; Reviewer</title>
+<meta name="description" content="0xrifu hunts exploitable bugs in smart contracts, web/API, and wallet signing flows — proof reproduced twice before anything is filed. Contact me for a scoped security review.">
+<meta property="og:title" content="0xrifu — Security Researcher &amp; Reviewer">
+<meta property="og:description" content="Bug bounty portfolio, profile, and scoped security reviews. Proof before claims.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2318181B'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' fill='%23FAFAFA' text-anchor='middle'%3E0x%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip-link" href="#top">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="#top" aria-label="0xrifu home"><span class="mark">0x</span><span>0xrifu</span></a>
-      <nav aria-label="Primary">
-        <a href="#services">Services</a>
-        <a href="#hire">Hire</a>
-        <a href="#process">Process</a>
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
+<a class="skip" href="#main">Skip to content</a>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="kicker">Security research · EVM · Web/API</p>
-          <h1 id="hero-title">Proof before <span>payout.</span></h1>
-          <p class="lede">I hunt fund-threatening bugs in smart contracts and web/API surfaces, then prove impact locally before anything is reported.</p>
-          <div class="hero-actions">
-            <a class="button primary" href="#work">View selected work</a>
-            <a class="button" href="#hire">Engagement options</a>
-          </div>
-          <div class="hero-proof" aria-label="Proof points">
-            <span class="pill">Local fork proof</span>
-            <span class="pill">Scope frozen first</span>
-            <span class="pill">No scanner spam</span>
-          </div>
-        </div>
-        <div class="terminal" aria-label="Interactive hunt console">
-          <div class="terminal-bar"><span class="dot live"></span><span class="dot"></span><span class="dot"></span><span>0xrifu — hunt console</span></div>
-          <div class="terminal-body">
-            <p><span class="cmd">$</span> <span id="console-command">freeze scope --official-assets --known-issues</span><span class="cursor" aria-hidden="true"></span></p>
-            <p class="console-output" id="console-output" aria-live="polite">Scope locked. Known issues and payout gates checked before testing.</p>
-            <p class="console-evidence" id="console-evidence">evidence: scope note + known-issue boundary</p>
-            <p><span class="cmd">$</span> prove locally --fork --harness --read-only</p>
-          </div>
-          <div class="proof-meter" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
-          <p class="proof-status" id="proof-status">Phase 1 of 4 · scope frozen</p>
-          <div class="console-actions" aria-label="Hunt console commands">
-            <button class="console-button" type="button" aria-pressed="true" data-console="freeze">freeze</button>
-            <button class="console-button" type="button" aria-pressed="false" data-console="model">model</button>
-            <button class="console-button" type="button" aria-pressed="false" data-console="break">break</button>
-            <button class="console-button" type="button" aria-pressed="false" data-console="prove">prove</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="grid" aria-label="Focus areas">
-        <article class="card">
-          <h2>Invariants first</h2>
-          <p>Start from what must always be true, then attack the state transitions that can break it.</p>
-        </article>
-        <article class="card">
-          <h2>Local proof</h2>
-          <p>Forks, harnesses, and read-only checks before claims. No finding without a reproduction path.</p>
-        </article>
-        <article class="card">
-          <h2>Deep radar</h2>
-          <p>Program scope, audit exclusions, gates, saturation, and unsaturated angles — not just listing pages.</p>
-        </article>
-      </div>
-
-      <section id="services">
-        <div class="section-head">
-          <h2>Services</h2>
-          <p>Focused reviews for teams that want attacker-shaped answers, not scanner noise.</p>
-        </div>
-        <div class="list">
-          <article class="row">
-            <strong>SMART CONTRACTS</strong>
-            <p>Manual review of value-moving paths: accounting, authorization, liquidation, oracle use, upgrades, and token integration edge cases.</p>
-          </article>
-          <article class="row">
-            <strong>WEB / API</strong>
-            <p>Auth boundaries, business logic, multi-step flows, API authorization, and chained issues that turn small flaws into account or fund impact.</p>
-          </article>
-          <article class="row">
-            <strong>DEEP RADAR</strong>
-            <p>Bug bounty program intelligence beyond the listing: dedup pressure, audit exclusions, live gates, scope diffs, and first tests worth running.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="hire">
-        <div class="section-head">
-          <h2>Hire 0xrifu</h2>
-          <p>Small, fixed-scope engagements with proof-first deliverables. Authorized targets only.</p>
-        </div>
-        <div class="grid">
-          <article class="card">
-            <div class="meta"><span>From $150</span><span>2–3 days</span></div>
-            <h3>Pilot scan</h3>
-            <p>One contract system or web/API surface. Scope freeze, invariant list, top attack paths, and local proof for anything filing-grade.</p>
-            <div class="project-links"><a href="mailto:wdesu553@gmail.com?subject=Pilot%20scan%20request">Request pilot scan →</a></div>
-          </article>
-          <article class="card">
-            <div class="meta"><span>From $500</span><span>5–7 days</span></div>
-            <h3>Deep review</h3>
-            <p>Fund-flow and authorization review with fork harnesses, edge-state tests, severity reasoning, and engineer-ready fix notes.</p>
-            <div class="project-links"><a href="mailto:wdesu553@gmail.com?subject=Deep%20review%20request">Request deep review →</a></div>
-          </article>
-          <article class="card">
-            <div class="meta"><span>From $100</span><span>Per brief</span></div>
-            <h3>Radar brief</h3>
-            <p>Deep bug-bounty target brief: audit exclusions, payout gates, saturation, unsaturated angles, and first tests worth running.</p>
-            <div class="project-links"><a href="mailto:wdesu553@gmail.com?subject=Radar%20brief%20request">Request radar brief →</a></div>
-          </article>
-          <article class="card">
-            <div class="meta"><span>From $50</span><span>Per report</span></div>
-            <h3>Report readiness check</h3>
-            <p>Pre-submit review for hunters: prerequisites, attacker gain, duplicate risk, severity argument, and whether the PoC proves the claim.</p>
-            <div class="project-links"><a href="mailto:wdesu553@gmail.com?subject=Report%20readiness%20check">Request readiness check →</a></div>
-          </article>
-        </div>
-      </section>
-
-      <section id="process">
-        <div class="section-head">
-          <h2>Process</h2>
-          <p>Every target gets the same discipline: freeze, model, break, prove.</p>
-        </div>
-        <div class="process-grid" aria-label="Interactive process phases">
-          <button class="card process-card" type="button" aria-pressed="true" data-console="freeze"><span class="num">SCOPE</span><span class="phase-title">Freeze the target</span><span class="phase-text">Official scope, assets, rules, payout gates, and known-issue boundaries are fixed before testing.</span></button>
-          <button class="card process-card" type="button" aria-pressed="false" data-console="model"><span class="num">INVARIANTS</span><span class="phase-title">Model what must hold</span><span class="phase-text">Actors, assets, trust boundaries, and invariants are written down before code paths are chased.</span></button>
-          <button class="card process-card" type="button" aria-pressed="false" data-console="break"><span class="num">ATTACK</span><span class="phase-title">Break the state</span><span class="phase-text">Attack state over time: edge balances, stale prices, permission seams, and cross-contract ordering.</span></button>
-          <button class="card process-card" type="button" aria-pressed="false" data-console="prove"><span class="num">EVIDENCE</span><span class="phase-title">Prove the impact</span><span class="phase-text">Local fork or harness proof, explicit prerequisites, attacker gain, and a fix path an engineer can act on.</span></button>
-        </div>
-      </section>
-
-      <section id="work">
-        <div class="section-head">
-          <h2>Selected work</h2>
-          <p>Public builds and tools with direct proof links. Status is stated plainly; pending work is not dressed up as a win.</p>
-        </div>
-        <div class="filters" aria-label="Filter selected work">
-          <button class="filter" type="button" aria-pressed="true" data-filter="all">All</button>
-          <button class="filter" type="button" aria-pressed="false" data-filter="build">Builds</button>
-          <button class="filter" type="button" aria-pressed="false" data-filter="tool">Tools</button>
-        </div>
-        <div class="work">
-          <article class="card project" data-kind="build">
-            <div class="meta"><span>2026</span><span>Grant build</span><span>Under review</span></div>
-            <h3>Agent Spend Guard</h3>
-            <p>Privacy-preserving spending-policy guard for AI agents on Terminal 3 TEE.</p>
-            <ul class="detail">
-              <li><b>Problem:</b> agent wallets need spending limits without exposing sensitive intent.</li>
-              <li><b>Approach:</b> policy checks inside a TEE-oriented guard flow.</li>
-              <li><b>Stack:</b> Rust, Terminal 3.</li>
-              <li><b>Limit:</b> grant result is still pending; no payout claimed.</li>
-            </ul>
-            <div class="diagram">agent request → policy guard → allow / deny → spend</div>
-            <div class="project-links">
-              <a href="https://github.com/0xrifu/agent-spend-guard">View on GitHub →</a>
-              <a href="https://dorahacks.io/build/52758">Proof: DoraHacks build →</a>
-            </div>
-          </article>
-
-          <article class="card project" data-kind="build">
-            <div class="meta"><span>2026</span><span>Buildathon entry</span><span>Submitted</span></div>
-            <h3>Allowance Guardian</h3>
-            <p>Reactive contract concept for revoking dangerous ERC-20 approvals automatically.</p>
-            <ul class="detail">
-              <li><b>Problem:</b> stale token approvals leave wallets exposed after the original action ends.</li>
-              <li><b>Approach:</b> reactive guard flow for allowance risk and revocation.</li>
-              <li><b>Stack:</b> Solidity, Reactive Omni.</li>
-              <li><b>Limit:</b> buildathon judging outcome is not claimed as a win.</li>
-            </ul>
-            <div class="diagram">approval risk → guardian check → revoke path</div>
-            <div class="project-links">
-              <a href="https://github.com/0xrifu/allowance-guardian">View on GitHub →</a>
-              <a href="https://dorahacks.io/build/52203">Proof: DoraHacks build →</a>
-            </div>
-          </article>
-
-          <article class="card project" data-kind="tool">
-            <div class="meta"><span>2026</span><span>Public repo</span></div>
-            <h3>ForkProof Kit</h3>
-            <p>Scope-freeze and filing-gate templates for smart-contract bug bounty and audit-contest researchers.</p>
-            <ul class="detail">
-              <li><b>Problem:</b> fork evidence often arrives without scope, prerequisites, or filing discipline.</li>
-              <li><b>Approach:</b> templates that force proof, limits, and report readiness into one package.</li>
-              <li><b>Stack:</b> Markdown templates, Foundry-oriented workflow.</li>
-              <li><b>Limit:</b> a kit, not a substitute for manual triage.</li>
-            </ul>
-            <div class="diagram">scope freeze → fork proof → filing gate → report</div>
-            <div class="project-links">
-              <a href="https://github.com/0xrifu/forkproof-kit">View on GitHub →</a>
-              <a href="https://github.com/0xrifu/forkproof-kit#readme">Proof: README →</a>
-            </div>
-          </article>
-
-          <article class="card project" data-kind="tool">
-            <div class="meta"><span>2026</span><span>Public repo</span><span>1 star</span></div>
-            <h3>Scope Freeze Check</h3>
-            <p>Tiny checker for bug-bounty scope-freeze notes.</p>
-            <ul class="detail">
-              <li><b>Problem:</b> hunts drift when scope, exclusions, and payout gates are not frozen first.</li>
-              <li><b>Approach:</b> small checker for scope-freeze notes before testing starts.</li>
-              <li><b>Stack:</b> Python.</li>
-              <li><b>Limit:</b> checks notes, not live program eligibility.</li>
-            </ul>
-            <div class="diagram">program page → scope note → freeze check</div>
-            <div class="project-links">
-              <a href="https://github.com/0xrifu/scope-freeze-check">View on GitHub →</a>
-              <a href="https://github.com/0xrifu/scope-freeze-check#readme">Proof: README →</a>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="case-study">
-        <div class="section-head">
-          <h2>Case studies</h2>
-          <p>Public, sanitized examples of the filing discipline behind the work.</p>
-        </div>
-        <article class="card project">
-          <div class="meta"><span>2026</span><span>Public case study</span><span>Sanitized</span></div>
-          <h3>Closing hunts without inflating severity</h3>
-          <p>A sanitized case study on closing bug bounty hunts without inflating severity.</p>
-          <ul class="detail">
-            <li><b>Problem:</b> weak findings get dressed up as wins when coverage and limits stay vague.</li>
-            <li><b>Approach:</b> separate proven impact, prerequisites, duplicates, and UNKNOWNs before any filing decision.</li>
-            <li><b>Result:</b> a public closure-ledger case study that shows the no-inflation rule in practice.</li>
-            <li><b>Limit:</b> sanitized; no unpatched target details are published.</li>
-          </ul>
-          <div class="diagram">tested lanes → proven impact → duplicate check → close or file</div>
-          <div class="project-links">
-            <a href="https://github.com/0xrifu/closure-ledger-case-study">View on GitHub →</a>
-          </div>
-        </article>
-
-        <article class="card project">
-          <div class="meta"><span>2026</span><span>Independent review</span><span>Partial coverage</span></div>
-          <h3>Pre-mainnet vault protocol review (ZENTORY)</h3>
-          <p>An independent, static security review of a pre-mainnet HyperEVM vault protocol with ERC-4626-style vaults and a staked signal marketplace.</p>
-          <ul class="detail">
-            <li><b>Scope:</b> 11 in-scope Solidity contracts at a pinned commit — vaults, keeper executor, token, staking, fee distribution, treasury, buyback, signal registry, epoch scoring, and subscription vault — plus integrator surfaces.</li>
-            <li><b>Approach:</b> scope freeze first (which surfaced a payout-terms conflict between the program page and the repo security policy), then threat model, four parallel review lanes, chained and architectural review, and dedup against the internal pentest, Slither report, and audit brief.</li>
-            <li><b>Result:</b> several candidate findings traced to source with prerequisites and mitigation rebuttals; known and documented issues excluded via dedup; a large hypothesis set killed with evidence.</li>
-            <li><b>Limit:</b> static text-only review with no deployed-system interaction; the dynamic proof lane was blocked, so coverage is partial, not clean. Candidate-finding details are withheld, and no bounty, payout, or official audit is claimed.</li>
-          </ul>
-          <div class="diagram">scope freeze → threat model → parallel lanes → dedup → closure ledger</div>
-        </article>
-      </section>
-
-      <section id="about">
-        <div class="section-head">
-          <h2>About</h2>
-          <p>I work solo and keep claims tied to evidence. If a result is pending, it stays labeled pending.</p>
-        </div>
-        <div class="about-grid">
-          <article class="card">
-            <h3>Credentials</h3>
-            <p>Security research across EVM smart contracts and web/API surfaces, with local fork proof before reporting and explicit prerequisites in every claim.</p>
-          </article>
-          <article class="card">
-            <h3>Public proof</h3>
-            <p>2026-11-30: Agent Spend Guard public repo created for the Terminal 3 grant track; status under review. 2026-11-27: Allowance Guardian public repo created for the Reactive Omni buildathon entry. No public accepted bounty or payout is claimed yet.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="contact">
-        <div class="contact-card">
-          <h2>Contact</h2>
-          <p>Send the target, scope link, and the risk you want checked. If the fit is wrong, I will say so plainly.</p>
-          <p class="email-text">wdesu553@gmail.com</p>
-          <div class="actions contact-actions">
-            <button class="button copy-email" type="button" data-copy="wdesu553@gmail.com">Copy email</button>
-            <a class="button primary" href="mailto:wdesu553@gmail.com">Contact me</a>
-            <a class="button" href="https://github.com/0xrifu">GitHub 0xrifu</a>
-            <a class="button" href="https://x.com/0xrifuu">X @0xrifuu</a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <div class="footer-grid">
-        <span>0xrifu — security research</span>
-        <span>Authorized targets only · Proof first</span>
-      </div>
-    </footer>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top" aria-label="0xrifu home">0x<span>rifu</span></a>
+    <nav aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </nav>
   </div>
-  <script>
-    const consoleData = {
-      freeze: ['freeze scope --official-assets --known-issues', 'Scope locked. Known issues and payout gates checked before testing.', 1, 'Phase 1 of 4 · scope frozen', 'evidence: scope note + known-issue boundary'],
-      model: ['model invariants --actors --assets --trust-boundaries', 'Invariants written. The attack surface is now a state problem.', 2, 'Phase 2 of 4 · invariants modeled', 'evidence: invariant list + trust map'],
-      break: ['break state --edge-balances --stale-prices --permission-seams', 'Edge states queued. Weak transitions get tested before claims.', 3, 'Phase 3 of 4 · edge states queued', 'evidence: edge-state matrix + attack path'],
-      prove: ['prove locally --fork --harness --read-only', 'Proof stays local until impact, prerequisites, and limits are clear.', 4, 'Phase 4 of 4 · proof local', 'evidence: fork harness + prerequisites']
-    };
-    const proofSegments = document.querySelectorAll('.proof-meter span');
-    const proofStatus = document.getElementById('proof-status');
-    const consoleButtons = document.querySelectorAll('.console-button');
-    const processButtons = document.querySelectorAll('.process-card[data-console]');
-    const consoleCommand = document.getElementById('console-command');
-    const consoleOutput = document.getElementById('console-output');
-    const consoleEvidence = document.getElementById('console-evidence');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let typingTimer = null;
-    const typeConsole = (text) => {
-      if (!consoleOutput) return;
-      if (reduced) { consoleOutput.textContent = text; return; }
-      window.clearInterval(typingTimer);
-      let index = 0;
-      consoleOutput.textContent = '';
-      typingTimer = window.setInterval(() => {
-        index += 1;
-        consoleOutput.textContent = text.slice(0, index);
-        if (index >= text.length) window.clearInterval(typingTimer);
-      }, 16);
-    };
-    const setPhase = (key) => {
-      const data = consoleData[key];
-      if (!data) return;
-      consoleButtons.forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.console === key)));
-      processButtons.forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.console === key)));
-      if (consoleCommand) consoleCommand.textContent = data[0];
-      typeConsole(data[1]);
-      proofSegments.forEach((segment, i) => segment.classList.toggle('on', i < data[2]));
-      if (proofStatus) proofStatus.textContent = data[3];
-      if (consoleEvidence) consoleEvidence.textContent = data[4];
-    };
-    [...consoleButtons, ...processButtons].forEach((button) => {
-      button.addEventListener('click', () => setPhase(button.dataset.console));
-    });
-    const progress = document.querySelector('.scroll-progress');
-    const updateProgress = () => {
-      if (!progress) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-    };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
+</header>
 
-    const revealItems = document.querySelectorAll('section, .card, .row, .contact-card');
-    revealItems.forEach((item) => item.classList.add('reveal'));
-    if (reduced || !('IntersectionObserver' in window)) {
-      revealItems.forEach((item) => item.classList.add('in'));
-    } else {
-      const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: .12 });
-      revealItems.forEach((item) => revealObserver.observe(item));
-    }
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="wrap">
+      <p class="kicker">Security research — smart contracts · web/API · wallets</p>
+      <h1 id="hero-h">I find the bug before it finds your users.</h1>
+      <p class="lead">Independent bug bounty hunter and security reviewer. One account or none, proof before claims, every finding reproduced twice from a clean state with negative controls.</p>
+      <div class="cta-row">
+        <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope">Email me about a review</a>
+        <a class="btn btn-ghost" href="#work">See current work</a>
+      </div>
+      <p class="cta-note">Scoped per target. If I am not the right fit, I will say so before we start.</p>
 
-    const navLinks = document.querySelectorAll('nav a[href^="#"]');
-    const navSections = [...navLinks].map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
-    if ('IntersectionObserver' in window) {
-      const navObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`));
-        });
-      }, { rootMargin: '-35% 0px -55% 0px' });
-      navSections.forEach((section) => navObserver.observe(section));
-    }
+      <dl class="ledger" aria-label="Track record snapshot, 20 December 2026">
+        <div><dt>22</dt><dd>active filing-grade findings, 20 Dec 2026</dd></div>
+        <div><dt>6+</dt><dd>platforms &amp; self-hosted programs</dd></div>
+        <div><dt>2×</dt><dd>clean-state reproduction before filing</dd></div>
+        <div><dt>0</dt><dd>inflated claims — rejected &amp; duplicate removed</dd></div>
+      </dl>
 
-    const copyButton = document.querySelector('.copy-email');
-    if (copyButton) {
-      copyButton.addEventListener('click', async () => {
-        const email = copyButton.dataset.copy;
-        try {
-          await navigator.clipboard.writeText(email);
-          copyButton.textContent = 'Copied';
-        } catch {
-          copyButton.textContent = email;
-        }
-        window.setTimeout(() => { copyButton.textContent = 'Copy email'; }, 1800);
-      });
-    }
+      <!-- Hunt console: the one interactive, moving surface -->
+      <div class="console" aria-label="Hunt console">
+        <div class="console-head">
+          <span class="console-title">hunt console</span>
+          <div class="tabs" role="tablist" aria-label="Console views">
+            <button role="tab" id="tab-method" aria-controls="panel-console" aria-selected="true" data-lane="method">method</button>
+            <button role="tab" id="tab-lanes" aria-controls="panel-console" aria-selected="false" tabindex="-1" data-lane="lanes">lanes</button>
+            <button role="tab" id="tab-proof" aria-controls="panel-console" aria-selected="false" tabindex="-1" data-lane="proof">proof bar</button>
+          </div>
+        </div>
+        <div id="panel-console" role="tabpanel" aria-labelledby="tab-method" tabindex="0">
+          <ul id="console-out"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    const filters = document.querySelectorAll('.filter');
-    const workItems = document.querySelectorAll('.work [data-kind]');
-    filters.forEach((button) => {
-      button.addEventListener('click', () => {
-        filters.forEach((item) => item.setAttribute('aria-pressed', 'false'));
-        button.setAttribute('aria-pressed', 'true');
-        const filter = button.dataset.filter;
-        workItems.forEach((item) => {
-          item.hidden = filter !== 'all' && item.dataset.kind !== filter;
-        });
-      });
-    });
-  </script>
+  <!-- 01 Work -->
+  <section id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num" aria-hidden="true">01</span><h2 id="work-h">Bug bounty portfolio</h2></div>
+      <p class="lead">Current work, honest status. Counts exclude anything rejected, duplicate, or ruled invalid. Undisclosed findings stay unnamed until the program clears them.</p>
+      <div class="table-scroll" tabindex="0" aria-label="Current work table, scrollable">
+        <table>
+          <caption class="visually-hidden">Current lanes, where they were filed, and their status on 20 December 2026</caption>
+          <thead><tr><th scope="col">Lane</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td>Wallet signing &amp; ownership-proof review</td><td>Compass / Hacking-Lab</td><td><span class="status">2 reports in triage</span></td></tr>
+            <tr><td>Lightning / SDK auth chain</td><td>Intigriti</td><td><span class="status">In triage, High</span></td></tr>
+            <tr><td>Consensus &amp; client code</td><td>Self-hosted programs</td><td><span class="status">Awaiting assessment</span></td></tr>
+            <tr><td>Web / API, one-account lanes</td><td>Self-hosted programs</td><td><span class="status">Awaiting assessment</span></td></tr>
+            <tr><td>Open-source VDP</td><td>Grafana Labs</td><td><span class="status">Local hunt in progress</span></td></tr>
+            <tr><td>Agent spend guard (build)</td><td><a href="https://dorahacks.io/build/55030">DoraHacks</a> · <a href="https://github.com/0xrifu/stellar-agent-spend-guard">GitHub</a></td><td><span class="status">Submitted, tests 12/12</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Snapshot 20 December 2026. Statuses move as triage moves — ask me for the current tracker before relying on any number here.</p>
+    </div>
+  </section>
+
+  <!-- 02 About -->
+  <section id="about" aria-labelledby="about-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num" aria-hidden="true">02</span><h2 id="about-h">About 0xrifu</h2></div>
+      <p class="lead">Security researcher working from Indonesia (WIT, UTC+9). I hunt the lanes most people skip: signing UX, ownership proofs, auth state machines, oracle and liquidation edges, and code-only surfaces with no account at all.</p>
+      <div class="rows">
+        <div class="row"><h3>How I hunt</h3><p>Eligibility and anti-duplicate checks first, in writing. Threat model before surface mapping. Then deep lanes to the root — with unknowns named, never hidden.</p></div>
+        <div class="row"><h3>What I will not do</h3><p>No spam reports, no inflated severity, no touching other users' funds or data. If the proof is not runnable, it does not get filed.</p></div>
+        <div class="row"><h3>Tooling</h3><p>Foundry, Halmos, Echidna, Semgrep, Slither — plus clean-room harnesses when upstream code should not run as-is.</p></div>
+        <div class="row"><h3>Public work</h3><p><a href="https://github.com/0xrifu">github.com/0xrifu</a> · <a href="https://x.com/0xrifuu">@0xrifuu on X</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Services -->
+  <section id="services" aria-labelledby="services-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num" aria-hidden="true">03</span><h2 id="services-h">Security review, scoped tight</h2></div>
+      <p class="lead">Pre-audit and bounty-style reviews for teams who want the exploitable bugs found before launch — not a 200-page PDF of informational findings.</p>
+      <div class="rows">
+        <div class="row"><h3>Smart contract review</h3><p>Value-flow, oracle, liquidation, and access-control lanes on fork, with runnable proof for anything claimed.</p></div>
+        <div class="row"><h3>Web / API review</h3><p>Auth, session, injection, and one-account abuse lanes on your own test accounts. Non-destructive proof only.</p></div>
+        <div class="row"><h3>Wallet &amp; signing UX</h3><p>Blind-signing, permit, and ownership-proof surfaces — the places users actually lose funds.</p></div>
+        <div class="row"><h3>Report verification</h3><p>Independent reproduction and severity check of a finding you received, before you pay or patch.</p></div>
+      </div>
+
+      <h3 class="sub-h">How an engagement runs</h3>
+      <ol class="steps">
+        <li><strong>Scope first.</strong> Written scope, rules, and what counts as in-bounds. No scope, no hunt.</li>
+        <li><strong>Hunt.</strong> Anti-duplicate check, threat model, then deep lanes. You get progress, not silence.</li>
+        <li><strong>Proof.</strong> Every finding reproduced twice from a clean state, with negative controls and full output.</li>
+        <li><strong>Fix &amp; retest.</strong> Concrete fix guidance per finding, and a retest pass after you patch.</li>
+      </ol>
+      <h3 class="sub-h">FAQ</h3>
+      <div class="faq">
+        <details><summary>What do you need from me to start?</summary><p>A written scope: what is in-bounds, what is not, test accounts or a fork target, and your launch date. No scope, no hunt.</p></details>
+        <details><summary>Do you test on production?</summary><p>Only inside the written scope, on your test accounts, with non-destructive proof. Other users' funds and data are never touched.</p></details>
+        <details><summary>What if you find nothing?</summary><p>You get the coverage ledger: every lane tested, every unknown named. A clean result is reported as clean lanes, never as an absolute guarantee.</p></details>
+        <details><summary>How is pricing set?</summary><p>Per target, after scope. Tell me what you are shipping and I reply with fit, scope, and timing — or a plain no.</p></details>
+      </div>
+      <div class="cta-row">
+        <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope">Email me about a review</a>
+      </div>
+      <p class="cta-note">No retainer, no intake form. If I am not the right fit, I say so before any work starts.</p>
+    </div>
+  </section>
+
+  <!-- 04 Contact -->
+  <section id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-num" aria-hidden="true">04</span><h2 id="contact-h">Contact me</h2></div>
+      <p class="lead">One person, no intake form, no sales layer. Email is the fastest route.</p>
+      <ul class="contact-list">
+        <li><span>Email</span><a href="mailto:wdesu553@gmail.com">wdesu553@gmail.com</a></li>
+        <li><span>GitHub</span><a href="https://github.com/0xrifu">github.com/0xrifu</a></li>
+        <li><span>X</span><a href="https://x.com/0xrifuu">@0xrifuu</a></li>
+      </ul>
+      <div class="cta-row">
+        <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope">Email me about a review</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>© 2026 0xrifu</span>
+    <span>Built plain, on purpose. Snapshot 20 Dec 2026.</span>
+  </div>
+</footer>
+
+<script src="console.js" defer></script>
 </body>
 </html>
