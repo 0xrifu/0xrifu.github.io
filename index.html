@@ -3,164 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0xrifu — Security Researcher &amp; Reviewer</title>
-<meta name="description" content="0xrifu hunts exploitable bugs in smart contracts, web/API, and wallet signing flows — proof reproduced twice before anything is filed. Contact me for a scoped security review.">
-<meta property="og:title" content="0xrifu — Security Researcher &amp; Reviewer">
-<meta property="og:description" content="Bug bounty portfolio, profile, and scoped security reviews. Proof before claims.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2318181B'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' fill='%23FAFAFA' text-anchor='middle'%3E0x%3C/text%3E%3C/svg%3E">
+<title>0xrifu — Mapping where systems break</title>
+<meta name="description" content="Independent security research by 0xrifu: smart contracts, APIs, and wallet signing flows, reduced to reproducible proof. Contact me for a scoped review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f1e8;--ink:#191713;--muted:#5c574c;--line:#d8d0bf;--accent:#c2410c;--panel:#fffdf6;--dark:#171512}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.55}
+a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);z-index:5}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:nowrap}
+.brand{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:22px;text-decoration:none;white-space:nowrap}
+.brand b{color:var(--accent)}nav{display:flex;gap:18px;white-space:nowrap}
+nav a{text-decoration:none;font-family:"Space Mono",monospace;font-size:13px;padding:14px 2px}
+nav a:hover,nav a:focus-visible{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hero{padding:56px 0 40px}
+.kicker,.tag{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(42px,7vw,84px);line-height:.98;margin:14px 0 18px;max-width:10ch}
+h1 em{color:var(--accent);font-style:normal}
+.lead{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:62ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:13px 20px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border:2px solid var(--ink)}
+.btn:hover{background:var(--accent);border-color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{color:#fff}
+.note{color:var(--muted);font-size:14px}
+/* Atlas: static-first. The map, legend, and default panel are plain HTML,
+   so the hero stays informative with JS off or markers failing to load. */
+.atlas{margin-top:36px;border:2px solid var(--ink);background:var(--panel)}
+.atlas-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);font-family:"Space Mono",monospace;font-size:12px}
+.atlas-grid{display:grid;grid-template-columns:1.5fr 1fr}
+.map{position:relative;min-height:320px;overflow:hidden;background:
+ radial-gradient(circle at 22% 30%,transparent 0 52px,rgba(194,65,12,.18) 53px 54px,transparent 55px),
+ radial-gradient(circle at 72% 62%,transparent 0 72px,rgba(25,23,19,.14) 73px 74px,transparent 75px),
+ linear-gradient(rgba(25,23,19,.06) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(25,23,19,.06) 1px,transparent 1px);
+ background-size:auto,auto,36px 36px,36px 36px}
+.marker{position:absolute;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-family:"Space Mono",monospace;font-weight:700;cursor:pointer}
+.marker:hover,.marker[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.m1{left:16%;top:20%}.m2{left:56%;top:52%}.m3{left:78%;top:18%}
+.panel{border-left:1px solid var(--line);padding:20px}
+.panel h2{font-family:"Space Grotesk",sans-serif;margin:6px 0 8px;font-size:28px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.legend div{padding:14px 16px;border-left:1px solid var(--line)}
+.legend div:first-child{border-left:0}
+.legend strong{display:block;font-family:"Space Mono",monospace;font-size:12px;color:var(--accent)}
+.legend span{font-size:14px;color:var(--muted)}
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2.sec{font-family:"Space Grotesk",sans-serif;font-size:clamp(30px,4.5vw,48px);margin:10px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px}
+.card h3{font-family:"Space Grotesk",sans-serif;margin:8px 0}
+.card p{color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:var(--panel);margin-top:22px}
+th,td{text-align:left;padding:15px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+td.date{font-family:"Space Mono",monospace;white-space:nowrap;color:var(--accent);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.step{border-top:3px solid var(--ink);padding-top:14px}.step p{color:var(--muted)}
+.contact{background:var(--dark);color:#f4f1e8}
+.contact .lead{color:#cfc8b8}.contact .btn{background:var(--accent);border-color:var(--accent)}
+.contact .btn:hover{background:#fff;color:var(--ink);border-color:#fff}
+.email{font-family:"Space Mono",monospace;font-size:clamp(16px,3vw,22px);word-break:break-all}
+.copy{min-height:52px;padding:12px 16px;background:transparent;color:inherit;border:2px solid currentColor;cursor:pointer;font:inherit;font-weight:600}
+footer{padding:24px 0;color:var(--muted);font-size:14px}
+@media(max-width:760px){
+ nav a:not(:last-child){display:none}
+ .hero{padding-top:38px}.atlas-grid,.cards,.steps{grid-template-columns:1fr}
+ .panel{border-left:0;border-top:1px solid var(--line)}
+ .legend{grid-template-columns:1fr}.legend div{border-left:0;border-top:1px solid var(--line)}
+ .legend div:first-child{border-top:0}.map{min-height:260px}
+ table,thead,tbody,tr,td{display:block}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ tr{padding:6px 0;border-bottom:1px solid var(--line)}
+ td{border-bottom:0;padding:8px 16px}
+ td.date{padding-bottom:0}
+ td.status{padding-top:0;color:var(--muted)}
+ td.status::before{content:"Status · ";font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head">
+  <a class="brand" href="#top">0x<b>rifu</b></a>
+  <nav aria-label="Primary">
+    <a href="#evidence">evidence</a><a href="#terrain">terrain</a><a href="#method">method</a><a href="#contact">contact</a>
+  </nav>
+</div></header>
 
-<header class="site-head">
-  <div class="wrap head-in">
-    <a class="brand" href="#top" aria-label="0xrifu home">0x<span>rifu</span></a>
-    <nav aria-label="Primary">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
-    </nav>
+<main id="top">
+<div class="wrap hero">
+  <p class="kicker">Independent security research</p>
+  <h1>Mapping where systems <em>actually</em> break.</h1>
+  <p class="lead">I trace value, permissions, and assumptions across smart contracts, APIs, and wallet flows — then prove the failure before calling it a finding. Available for scoped reviews and bounty research.</p>
+  <div class="cta-row">
+    <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope&amp;body=Target%3A%0AScope%20in%2Fout%3A%0ATest%20accounts%20or%20fork%3A%0ALaunch%20date%3A">Email me about a review</a>
+    <a class="btn ghost" href="#evidence">See dated evidence</a>
   </div>
-</header>
+  <p class="note">Contact: <a href="mailto:wdesu553@gmail.com">wdesu553@gmail.com</a> · If I am not the right fit, I will say so before we start.</p>
 
-<main id="main">
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-h">
-    <div class="wrap">
-      <p class="kicker">Security research — smart contracts · web/API · wallets</p>
-      <h1 id="hero-h">I find the bug before it finds your users.</h1>
-      <p class="lead">Independent bug bounty hunter and security reviewer. One account or none, proof before claims, every finding reproduced twice from a clean state with negative controls.</p>
-      <div class="cta-row">
-        <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope">Email me about a review</a>
-        <a class="btn btn-ghost" href="#work">See current work</a>
+  <div class="atlas" aria-label="Attack-surface atlas">
+    <div class="atlas-head"><span>ATTACK-SURFACE ATLAS</span><span>INTERACTIVE DEMO — markers enhance, never gate, the content</span></div>
+    <div class="atlas-grid">
+      <div class="map" aria-label="Map markers for three research terrains">
+        <button class="marker m1" type="button" data-terrain="value" aria-pressed="true" aria-label="Inspect value logic">01</button>
+        <button class="marker m2" type="button" data-terrain="permission" aria-pressed="false" aria-label="Inspect permission edges">02</button>
+        <button class="marker m3" type="button" data-terrain="consent" aria-pressed="false" aria-label="Inspect consent flows">03</button>
       </div>
-      <p class="cta-note">Scoped per target. If I am not the right fit, I will say so before we start.</p>
-
-      <dl class="ledger" aria-label="Track record snapshot, 20 December 2026">
-        <div><dt>22</dt><dd>active filing-grade findings, 20 Dec 2026</dd></div>
-        <div><dt>6+</dt><dd>platforms &amp; self-hosted programs</dd></div>
-        <div><dt>2×</dt><dd>clean-state reproduction before filing</dd></div>
-        <div><dt>0</dt><dd>inflated claims — rejected &amp; duplicate removed</dd></div>
-      </dl>
-
-      <!-- Hunt console: the one interactive, moving surface -->
-      <div class="console" aria-label="Hunt console">
-        <div class="console-head">
-          <span class="console-title">hunt console</span>
-          <div class="tabs" role="tablist" aria-label="Console views">
-            <button role="tab" id="tab-method" aria-controls="panel-console" aria-selected="true" data-lane="method">method</button>
-            <button role="tab" id="tab-lanes" aria-controls="panel-console" aria-selected="false" tabindex="-1" data-lane="lanes">lanes</button>
-            <button role="tab" id="tab-proof" aria-controls="panel-console" aria-selected="false" tabindex="-1" data-lane="proof">proof bar</button>
-          </div>
-        </div>
-        <div id="panel-console" role="tabpanel" aria-labelledby="tab-method" tabindex="0">
-          <ul id="console-out"></ul>
-        </div>
+      <div class="panel" id="terrain-panel">
+        <span class="tag" id="panel-tag">01 / On-chain</span>
+        <h2 id="panel-title">Value logic</h2>
+        <p id="panel-body">Accounting, oracle assumptions, upgrade paths, and the places where a valid call creates an invalid state.</p>
+        <p class="note">No marker needed to read this page: all three terrains are listed in full below.</p>
       </div>
     </div>
-  </section>
-
-  <!-- 01 Work -->
-  <section id="work" aria-labelledby="work-h">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-num" aria-hidden="true">01</span><h2 id="work-h">Bug bounty portfolio</h2></div>
-      <p class="lead">Current work, honest status. Counts exclude anything rejected, duplicate, or ruled invalid. Undisclosed findings stay unnamed until the program clears them.</p>
-      <div class="table-scroll" tabindex="0" aria-label="Current work table, scrollable">
-        <table>
-          <caption class="visually-hidden">Current lanes, where they were filed, and their status on 20 December 2026</caption>
-          <thead><tr><th scope="col">Lane</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead>
-          <tbody>
-            <tr><td>Wallet signing &amp; ownership-proof review</td><td>Compass / Hacking-Lab</td><td><span class="status">2 reports in triage</span></td></tr>
-            <tr><td>Lightning / SDK auth chain</td><td>Intigriti</td><td><span class="status">In triage, High</span></td></tr>
-            <tr><td>Consensus &amp; client code</td><td>Self-hosted programs</td><td><span class="status">Awaiting assessment</span></td></tr>
-            <tr><td>Web / API, one-account lanes</td><td>Self-hosted programs</td><td><span class="status">Awaiting assessment</span></td></tr>
-            <tr><td>Open-source VDP</td><td>Grafana Labs</td><td><span class="status">Local hunt in progress</span></td></tr>
-            <tr><td>Agent spend guard (build)</td><td><a href="https://dorahacks.io/build/55030">DoraHacks</a> · <a href="https://github.com/0xrifu/stellar-agent-spend-guard">GitHub</a></td><td><span class="status">Submitted, tests 12/12</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">Snapshot 20 December 2026. Statuses move as triage moves — ask me for the current tracker before relying on any number here.</p>
+    <div class="legend">
+      <div><strong>01 · VALUE LOGIC</strong><span>Contracts, accounting, oracles, upgrades.</span></div>
+      <div><strong>02 · PERMISSION EDGES</strong><span>Auth, sessions, APIs, business-logic drift.</span></div>
+      <div><strong>03 · CONSENT FLOWS</strong><span>What users see vs. what wallets sign.</span></div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <!-- 02 About -->
-  <section id="about" aria-labelledby="about-h">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-num" aria-hidden="true">02</span><h2 id="about-h">About 0xrifu</h2></div>
-      <p class="lead">Security researcher working from Indonesia (WIT, UTC+9). I hunt the lanes most people skip: signing UX, ownership proofs, auth state machines, oracle and liquidation edges, and code-only surfaces with no account at all.</p>
-      <div class="rows">
-        <div class="row"><h3>How I hunt</h3><p>Eligibility and anti-duplicate checks first, in writing. Threat model before surface mapping. Then deep lanes to the root — with unknowns named, never hidden.</p></div>
-        <div class="row"><h3>What I will not do</h3><p>No spam reports, no inflated severity, no touching other users' funds or data. If the proof is not runnable, it does not get filed.</p></div>
-        <div class="row"><h3>Tooling</h3><p>Foundry, Halmos, Echidna, Semgrep, Slither — plus clean-room harnesses when upstream code should not run as-is.</p></div>
-        <div class="row"><h3>Public work</h3><p><a href="https://github.com/0xrifu">github.com/0xrifu</a> · <a href="https://x.com/0xrifuu">@0xrifuu on X</a></p></div>
-      </div>
-    </div>
-  </section>
+<section id="evidence"><div class="wrap">
+  <p class="kicker">Evidence, dated</p>
+  <h2 class="sec">Proof before claims — with dates.</h2>
+  <p class="lead">Public-safe entries only, and a status is never dressed up as a payout claim.</p>
+  <table>
+    <thead><tr><th scope="col">Date</th><th scope="col">Evidence</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="date">2026-12-17</td>
+        <td><strong>Stellar Agent Spend Guard</strong> — public build with exact agent + nonce approval. <a href="https://dorahacks.io/build/55030">DoraHacks build</a> · <a href="https://github.com/0xrifu/stellar-agent-spend-guard">GitHub repo</a></td>
+        <td class="status">Submitted · JS tests 12/12</td>
+      </tr>
+      <tr>
+        <td class="date">2026-12-20</td>
+        <td><strong>Proof standard in force</strong> — a finding is filed only after clean-state reproduction twice, negative controls, and a root-cause duplicate check against public audits, advisories, and known-issue lists.</td>
+        <td class="status">Working rule, not a guarantee</td>
+      </tr>
+    </tbody>
+  </table>
+</div></section>
 
-  <!-- 03 Services -->
-  <section id="services" aria-labelledby="services-h">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-num" aria-hidden="true">03</span><h2 id="services-h">Security review, scoped tight</h2></div>
-      <p class="lead">Pre-audit and bounty-style reviews for teams who want the exploitable bugs found before launch — not a 200-page PDF of informational findings.</p>
-      <div class="rows">
-        <div class="row"><h3>Smart contract review</h3><p>Value-flow, oracle, liquidation, and access-control lanes on fork, with runnable proof for anything claimed.</p></div>
-        <div class="row"><h3>Web / API review</h3><p>Auth, session, injection, and one-account abuse lanes on your own test accounts. Non-destructive proof only.</p></div>
-        <div class="row"><h3>Wallet &amp; signing UX</h3><p>Blind-signing, permit, and ownership-proof surfaces — the places users actually lose funds.</p></div>
-        <div class="row"><h3>Report verification</h3><p>Independent reproduction and severity check of a finding you received, before you pay or patch.</p></div>
-      </div>
+<section id="terrain"><div class="wrap">
+  <p class="kicker">Research focus</p>
+  <h2 class="sec">Three terrains. One standard of proof.</h2>
+  <p class="lead">No inflated counts. No severity theatre. Each surface gets scoped, modelled, tested, and reduced to a reproducible result.</p>
+  <div class="cards">
+    <article class="card"><span class="tag">01 / On-chain</span><h3>Value logic</h3><p>Accounting, oracle assumptions, upgrade paths, and the places where a valid call creates an invalid state.</p></article>
+    <article class="card"><span class="tag">02 / Off-chain</span><h3>Permission edges</h3><p>Authorization gaps, business-logic drift, session boundaries, and APIs that trust the client a little too much.</p></article>
+    <article class="card"><span class="tag">03 / Signing</span><h3>Consent flows</h3><p>What a user sees, what a wallet signs, and whether those two stories still match under pressure.</p></article>
+  </div>
+</div></section>
 
-      <h3 class="sub-h">How an engagement runs</h3>
-      <ol class="steps">
-        <li><strong>Scope first.</strong> Written scope, rules, and what counts as in-bounds. No scope, no hunt.</li>
-        <li><strong>Hunt.</strong> Anti-duplicate check, threat model, then deep lanes. You get progress, not silence.</li>
-        <li><strong>Proof.</strong> Every finding reproduced twice from a clean state, with negative controls and full output.</li>
-        <li><strong>Fix &amp; retest.</strong> Concrete fix guidance per finding, and a retest pass after you patch.</li>
-      </ol>
-      <h3 class="sub-h">FAQ</h3>
-      <div class="faq">
-        <details><summary>What do you need from me to start?</summary><p>A written scope: what is in-bounds, what is not, test accounts or a fork target, and your launch date. No scope, no hunt.</p></details>
-        <details><summary>Do you test on production?</summary><p>Only inside the written scope, on your test accounts, with non-destructive proof. Other users' funds and data are never touched.</p></details>
-        <details><summary>What if you find nothing?</summary><p>You get the coverage ledger: every lane tested, every unknown named. A clean result is reported as clean lanes, never as an absolute guarantee.</p></details>
-        <details><summary>How is pricing set?</summary><p>Per target, after scope. Tell me what you are shipping and I reply with fit, scope, and timing — or a plain no.</p></details>
-      </div>
-      <div class="cta-row">
-        <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope">Email me about a review</a>
-      </div>
-      <p class="cta-note">No retainer, no intake form. If I am not the right fit, I say so before any work starts.</p>
-    </div>
-  </section>
+<section id="method"><div class="wrap">
+  <p class="kicker">Method</p>
+  <h2 class="sec">Curiosity is cheap. Evidence is the work.</h2>
+  <p class="lead">A lead only becomes a finding after it survives scope, prerequisites, duplication checks, and a proof someone else can run.</p>
+  <div class="steps">
+    <div class="step"><span class="tag">Step 01</span><h3>Draw the map</h3><p>Freeze scope, identify assets, actors, trust boundaries, and the assumptions holding them together.</p></div>
+    <div class="step"><span class="tag">Step 02</span><h3>Stress the seams</h3><p>Follow value and permission across components, especially where ownership changes hands.</p></div>
+    <div class="step"><span class="tag">Step 03</span><h3>Prove it small</h3><p>Reduce the issue to the smallest local fork, request pair, or signing flow that demonstrates impact.</p></div>
+    <div class="step"><span class="tag">Step 04</span><h3>Report it plainly</h3><p>State prerequisites, attacker outcome, and uncertainty without dressing a hypothesis as a result.</p></div>
+  </div>
+</div></section>
 
-  <!-- 04 Contact -->
-  <section id="contact" aria-labelledby="contact-h">
-    <div class="wrap">
-      <div class="sec-head"><span class="sec-num" aria-hidden="true">04</span><h2 id="contact-h">Contact me</h2></div>
-      <p class="lead">One person, no intake form, no sales layer. Email is the fastest route.</p>
-      <ul class="contact-list">
-        <li><span>Email</span><a href="mailto:wdesu553@gmail.com">wdesu553@gmail.com</a></li>
-        <li><span>GitHub</span><a href="https://github.com/0xrifu">github.com/0xrifu</a></li>
-        <li><span>X</span><a href="https://x.com/0xrifuu">@0xrifuu</a></li>
-      </ul>
-      <div class="cta-row">
-        <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope">Email me about a review</a>
-      </div>
-    </div>
-  </section>
+<section class="contact" id="contact"><div class="wrap">
+  <p class="kicker">Next expedition</p>
+  <h2 class="sec">Bring a system. Leave with a map.</h2>
+  <p class="lead">Email me the target, scope in/out, test accounts or fork, and launch date. The first reply can be about the work — not twenty clarifying questions.</p>
+  <p class="email"><a href="mailto:wdesu553@gmail.com">wdesu553@gmail.com</a></p>
+  <div class="cta-row">
+    <a class="btn" href="mailto:wdesu553@gmail.com?subject=Security%20review%20scope&amp;body=Target%3A%0AScope%20in%2Fout%3A%0ATest%20accounts%20or%20fork%3A%0ALaunch%20date%3A">Email me about a review</a>
+    <button class="copy" type="button" id="copy-email">Copy email</button>
+    <span id="copy-feedback" role="status" aria-live="polite"></span>
+  </div>
+  <p class="note">Public work: <a href="https://github.com/0xrifu">github.com/0xrifu</a> · <a href="https://x.com/0xrifuu">@0xrifuu on X</a></p>
+</div></section>
 </main>
 
-<footer>
-  <div class="wrap foot-in">
-    <span>© 2026 0xrifu</span>
-    <span>Built plain, on purpose. Snapshot 20 Dec 2026.</span>
-  </div>
-</footer>
+<footer><div class="wrap">© 2026 0xrifu · Snapshot 20 Dec 2026 · Statuses move as triage moves.</div></footer>
 
-<script src="console.js" defer></script>
+<script>
+const terrains={
+ value:{tag:"01 / On-chain",title:"Value logic",body:"Accounting, oracle assumptions, upgrade paths, and the places where a valid call creates an invalid state."},
+ permission:{tag:"02 / Off-chain",title:"Permission edges",body:"Authorization gaps, business-logic drift, session boundaries, and APIs that trust the client a little too much."},
+ consent:{tag:"03 / Signing",title:"Consent flows",body:"What a user sees, what a wallet signs, and whether those two stories still match under pressure."}
+};
+document.querySelectorAll(".marker").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  const t=terrains[btn.dataset.terrain]; if(!t) return;
+  document.querySelectorAll(".marker").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+  document.getElementById("panel-tag").textContent=t.tag;
+  document.getElementById("panel-title").textContent=t.title;
+  document.getElementById("panel-body").textContent=t.body;
+ });
+});
+document.getElementById("copy-email").addEventListener("click",async()=>{
+ const fb=document.getElementById("copy-feedback");
+ try{await navigator.clipboard.writeText("wdesu553@gmail.com");fb.textContent="Copied.";}
+ catch{fb.textContent="Copy failed — email is shown above.";}
+});
+</script>
 </body>
 </html>
