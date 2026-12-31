@@ -204,11 +204,51 @@ section{padding:110px 0}
 footer{border-top:1px solid var(--line);padding:38px 0}
 .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-family:"IBM Plex Mono";font-size:.73rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .foot a{text-decoration:none}.foot a:hover{color:var(--lime)}
+/* === interactive layer === */
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+#glow{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(560px circle at var(--mx,72%) var(--my,18%),rgba(201,241,107,.075),transparent 62%);transition:opacity .4s}
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:80;background:linear-gradient(90deg,var(--lime),var(--coral));transform-origin:0 50%;transform:scaleX(0)}
+main,header,footer{z-index:2}
+.hero h1 .row{overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.hero h1 .row>span{display:inline-block;transform:translateY(112%) rotate(2deg);opacity:0;transition:transform 1s var(--ease),opacity .7s}
+body.loaded .hero h1 .row>span{transform:none;opacity:1}
+body.loaded .hero h1 .row:nth-child(2)>span{transition-delay:.1s}
+body.loaded .hero h1 .row:nth-child(3)>span{transition-delay:.2s}
+.fade-up{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+body.loaded .fade-up{opacity:1;transform:none}
+.fd1{transition-delay:.25s}.fd2{transition-delay:.38s}.fd3{transition-delay:.5s}.fd4{transition-delay:.62s}
+.atlas{transform-style:preserve-3d;will-change:transform}
+.atlas::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(520px circle at var(--gx,78%) var(--gy,0%),rgba(226,255,154,.13),transparent 58%);opacity:0;transition:opacity .35s}
+.atlas:hover::after{opacity:1}
+.map{cursor:crosshair}
+.cross{position:absolute;background:rgba(201,241,107,.28);pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}
+.cross.v{top:0;bottom:0;width:1px}.cross.h{left:0;right:0;height:1px}
+.map:hover .cross{opacity:1}
+.pin{cursor:pointer;transition:opacity .3s}
+.pin .core{transition:transform .35s var(--ease);transform-origin:center;transform-box:fill-box}
+.pin.active .core{transform:scale(1.45)}
+.pin text{transition:fill .3s}.pin.active text{fill:var(--lime)}
+.readout.swap>div{animation:swap .45s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{transform-style:preserve-3d;will-change:transform}
+.card .spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(340px circle at var(--cx,50%) var(--cy,50%),rgba(201,241,107,.12),transparent 62%);opacity:0;transition:opacity .3s}
+.card:hover .spot{opacity:1}
+.card .icon,.card h3,.card p,.card ul{transform:translateZ(22px)}
+.cta{will-change:transform}
+.cta:hover{transform:none}
+.mail{transition:letter-spacing .35s var(--ease),border-color .25s}
+.mail:hover{letter-spacing:-.005em}
+.step{transition:transform .35s var(--ease)}.step:hover{transform:translateY(-6px)}
+.entry{transition:padding-left .35s var(--ease)}.entry:hover{padding-left:12px}
+.proof li{transition:transform .3s var(--ease),background .3s}.proof li:hover{transform:translateX(7px);background:rgba(10,13,11,.12)}
+.ticker-track{animation-duration:26s}
+[data-count]{font-variant-numeric:tabular-nums}
 /* reveal */
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.reveal.in{opacity:1;transform:none}
+.reveal{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity .85s var(--ease),transform .85s var(--ease),filter .85s var(--ease)}
+.reveal.in{opacity:1;transform:none;filter:none}
 .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.ticker-track,.dot,.pin .ring,.route{animation:none}html{scroll-behavior:auto}}
+@media(pointer:coarse){#glow{display:none}.card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.reveal,.fade-up,.hero h1 .row>span{opacity:1;transform:none;filter:none;transition:none}.ticker-track,.dot,.pin .ring,.route{animation:none}html{scroll-behavior:auto}#fx,#glow{display:none}.card,.step,.entry,.proof li{transition:none}}
 @media(max-width:1020px){
 .hero{grid-template-columns:minmax(0,1fr);gap:54px;padding:64px 0 58px}
 .sec-head,.ev-grid,.proof{grid-template-columns:minmax(0,1fr)}
@@ -245,6 +285,7 @@ section{padding:78px 0}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas><div id="glow" aria-hidden="true"></div><div id="progress" aria-hidden="true"></div>
 <header>
   <div class="wrap nav">
     <a class="brand" href="#top"><span class="mark">0x</span><span>0xrifu<small>Security Research</small></span></a>
@@ -259,19 +300,19 @@ section{padding:78px 0}
   <!-- HERO -->
   <div class="wrap hero">
     <div>
-      <span class="status"><span class="dot"></span> Available for scoped reviews</span>
-      <h1><span class="row">Mapping where</span><span class="row">systems <em>actually</em></span><span class="row"><span class="ghost">break.</span></span></h1>
-      <p class="lede">I trace <strong>value, permissions, and assumptions</strong> across smart contracts, APIs, and wallet flows — then prove the failure before calling it a finding.</p>
-      <div class="hero-actions">
+      <span class="status fade-up"><span class="dot"></span> Available for scoped reviews</span>
+      <h1><span class="row"><span>Mapping where</span></span><span class="row"><span>systems <em>actually</em></span></span><span class="row"><span><span class="ghost">break.</span></span></span></h1>
+      <p class="lede fade-up fd1">I trace <strong>value, permissions, and assumptions</strong> across smart contracts, APIs, and wallet flows — then prove the failure before calling it a finding.</p>
+      <div class="hero-actions fade-up fd2">
         <a class="cta primary" href="#contact">Bring a system <span class="arr">↗</span></a>
         <a class="cta" href="#evidence">See the evidence</a>
       </div>
-      <div class="hero-meta">
-        <div><div class="n">03<i>.</i></div><div class="l">Terrains</div></div>
-        <div><div class="n">12/12</div><div class="l">Tests passing</div></div>
-        <div><div class="n">02<i>×</i></div><div class="l">Clean repro</div></div>
+      <div class="hero-meta fade-up fd3">
+        <div><div class="n" data-count="3" data-pad="2" data-suffix=".">03<i>.</i></div><div class="l">Terrains</div></div>
+        <div><div class="n" data-count="12" data-format="ratio">12/12</div><div class="l">Tests passing</div></div>
+        <div><div class="n" data-count="2" data-pad="2" data-suffix="×">02<i>×</i></div><div class="l">Clean repro</div></div>
       </div>
-      <p class="hero-note">Independent security research · <a href="mailto:wdesu553@gmail.com">wdesu553@gmail.com</a><br>If I am not the right fit, I will say so before we start.</p>
+      <p class="hero-note fade-up fd4">Independent security research · <a href="mailto:wdesu553@gmail.com">wdesu553@gmail.com</a><br>If I am not the right fit, I will say so before we start.</p>
     </div>
 
     <div class="atlas" id="work">
@@ -297,12 +338,12 @@ section{padding:78px 0}
           <path class="route" d="M128 196 C190 150 240 138 300 108 C360 80 400 150 438 196" fill="none" stroke="rgba(201,241,107,.55)" stroke-width="1.6"/>
           <path d="M-10 90 C110 60 210 120 320 85 S470 40 530 70" fill="none" stroke="rgba(240,243,234,.16)" stroke-width="1.4" stroke-dasharray="2 7"/>
           <g id="pins" font-family="IBM Plex Mono" font-size="11" font-weight="500">
-            <g class="pin" data-i="0"><circle class="ring" cx="128" cy="196" r="24" fill="none" stroke="rgba(201,241,107,.7)"/><circle cx="128" cy="196" r="24" fill="rgba(201,241,107,.1)"/><circle cx="128" cy="196" r="7" fill="#c9f16b"/><text x="128" y="242" fill="#a3b0a2" text-anchor="middle">01 · VALUE</text></g>
-            <g class="pin" data-i="1"><circle class="ring" cx="300" cy="108" r="24" fill="none" stroke="rgba(240,243,234,.6)"/><circle cx="300" cy="108" r="24" fill="rgba(240,243,234,.07)"/><circle cx="300" cy="108" r="7" fill="#f0f3ea"/><text x="300" y="154" fill="#a3b0a2" text-anchor="middle">02 · PERMISSION</text></g>
-            <g class="pin" data-i="2"><circle class="ring" cx="438" cy="196" r="24" fill="none" stroke="rgba(255,122,89,.7)"/><circle cx="438" cy="196" r="24" fill="rgba(255,122,89,.1)"/><circle cx="438" cy="196" r="7" fill="#ff7a59"/><text x="438" y="242" fill="#a3b0a2" text-anchor="middle">03 · CONSENT</text></g>
+            <g class="pin" data-i="0"><circle class="ring" cx="128" cy="196" r="24" fill="none" stroke="rgba(201,241,107,.7)"/><circle cx="128" cy="196" r="24" fill="rgba(201,241,107,.1)"/><circle class="core" cx="128" cy="196" r="7" fill="#c9f16b"/><text x="128" y="242" fill="#a3b0a2" text-anchor="middle">01 · VALUE</text></g>
+            <g class="pin" data-i="1"><circle class="ring" cx="300" cy="108" r="24" fill="none" stroke="rgba(240,243,234,.6)"/><circle cx="300" cy="108" r="24" fill="rgba(240,243,234,.07)"/><circle class="core" cx="300" cy="108" r="7" fill="#f0f3ea"/><text x="300" y="154" fill="#a3b0a2" text-anchor="middle">02 · PERMISSION</text></g>
+            <g class="pin" data-i="2"><circle class="ring" cx="438" cy="196" r="24" fill="none" stroke="rgba(255,122,89,.7)"/><circle cx="438" cy="196" r="24" fill="rgba(255,122,89,.1)"/><circle class="core" cx="438" cy="196" r="7" fill="#ff7a59"/><text x="438" y="242" fill="#a3b0a2" text-anchor="middle">03 · CONSENT</text></g>
           </g>
         </svg>
-        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+        <span class="cross v" id="crossV"></span><span class="cross h" id="crossH"></span><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
       </div>
       <div class="readout" aria-live="polite">
         <span class="rn" id="rn">01</span>
@@ -326,19 +367,19 @@ section{padding:78px 0}
         <p>No inflated counts. No severity theatre. Each surface gets scoped, modelled, tested, and reduced to a reproducible result.</p>
       </div>
       <div class="cards">
-        <article class="card reveal" data-num="01">
+        <article class="card reveal" data-num="01"><span class="spot"></span>
           <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 7.5c0-1.7 2.2-2.6 5-2.6s5 1 5 2.7-1.8 2.4-5 3-5 1.3-5 3 2.2 2.7 5 2.7 5-1 5-2.6"/></svg></div>
           <p class="k">01 / On-chain</p><h3>Value logic</h3>
           <p>Accounting, oracle assumptions, upgrade paths, and the places where a valid call creates an invalid state.</p>
           <ul><li>Accounting invariants</li><li>Oracle assumptions</li><li>Upgrade paths</li></ul>
         </article>
-        <article class="card reveal d1" data-num="02">
+        <article class="card reveal d1" data-num="02"><span class="spot"></span>
           <div class="icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5"/><path d="M11.2 10.8 20 2M16.5 5.5l3 3M13.8 8.2l2.4 2.4"/></svg></div>
           <p class="k">02 / Off-chain</p><h3>Permission edges</h3>
           <p>Authorization gaps, business-logic drift, session boundaries, and APIs that trust the client a little too much.</p>
           <ul><li>Authorization gaps</li><li>Session boundaries</li><li>Business-logic drift</li></ul>
         </article>
-        <article class="card coral reveal d2" data-num="03">
+        <article class="card coral reveal d2" data-num="03"><span class="spot"></span>
           <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20c3-6 5-9 8-9 2.4 0 2 3.4 4.5 3.4C19 14.4 20 11 20 8"/><path d="M3 21h18"/></svg></div>
           <p class="k">03 / Signing</p><h3>Consent flows</h3>
           <p>What a user sees, what a wallet signs, and whether those two stories still match under pressure.</p>
@@ -356,13 +397,13 @@ section{padding:78px 0}
         <h2>Proof before claims —<br><em>with dates.</em></h2>
         <p style="color:var(--muted)">Public-safe entries only, and a status is never dressed up as a payout claim.</p>
         <div style="margin-top:54px">
-          <div class="big-stat">12/12</div>
+          <div class="big-stat" data-count="12" data-format="ratio">12/12</div>
           <p class="stat-label">JS tests passing · Stellar Agent Spend Guard</p>
         </div>
         <div class="stat-row">
-          <div><div class="n">03</div><div class="l">Terrains mapped</div></div>
-          <div><div class="n">04</div><div class="l">Method steps</div></div>
-          <div><div class="n">02×</div><div class="l">Clean-state repro</div></div>
+          <div><div class="n" data-count="3" data-pad="2">03</div><div class="l">Terrains mapped</div></div>
+          <div><div class="n" data-count="4" data-pad="2">04</div><div class="l">Method steps</div></div>
+          <div><div class="n" data-count="2" data-pad="2" data-suffix="×">02×</div><div class="l">Clean-state repro</div></div>
         </div>
       </div>
       <div class="timeline reveal d1">
@@ -449,22 +490,161 @@ const data=[
 const terrains=[...document.querySelectorAll(".terrain")];
 const pins=[...document.querySelectorAll(".pin")];
 const rn=document.getElementById("rn"),rt=document.getElementById("rt"),rd=document.getElementById("rd");
+const readout=document.querySelector(".readout");
+let current=-1;
 function select(i){
+  if(i===current)return;current=i;
   terrains.forEach((t,j)=>t.classList.toggle("active",i===j));
-  pins.forEach((p,j)=>{p.style.opacity=i===j?1:.4;p.style.transition="opacity .3s"});
+  pins.forEach((p,j)=>{p.style.opacity=i===j?1:.38;p.classList.toggle("active",i===j)});
   rn.textContent=data[i][0];rt.textContent=data[i][1];rd.textContent=data[i][2];
+  readout.classList.remove("swap");void readout.offsetWidth;readout.classList.add("swap");
 }
 terrains.forEach((t,i)=>{t.addEventListener("click",()=>select(i));t.addEventListener("mouseenter",()=>select(i));t.addEventListener("focus",()=>select(i))});
+pins.forEach((p,i)=>{p.addEventListener("click",()=>select(i));p.addEventListener("mouseenter",()=>select(i))});
 select(0);
 const map=document.getElementById("map"),coords=document.getElementById("coords");
+const crossV=document.getElementById("crossV"),crossH=document.getElementById("crossH");
 map.addEventListener("mousemove",e=>{
-  const r=map.getBoundingClientRect();
-  const x=((e.clientX-r.left)/r.width*180-90).toFixed(2);
-  const y=(90-(e.clientY-r.top)/r.height*180).toFixed(2);
+  const r=map.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const x=(px/r.width*180-90).toFixed(2);
+  const y=(90-py/r.height*180).toFixed(2);
   coords.textContent=`LAT ${y} · LON ${x}`;
+  crossV.style.left=px+"px";crossH.style.top=py+"px";
 });
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});
 if(location.search.includes("static")){document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in"))}else{document.querySelectorAll(".reveal").forEach(el=>io.observe(el))}
+requestAnimationFrame(()=>document.body.classList.add("loaded"));
+
+/* ===== interactive engine ===== */
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fine=matchMedia("(pointer: fine)").matches;
+const mouse={x:innerWidth*.72,y:innerHeight*.2,tx:innerWidth*.72,ty:innerHeight*.2,active:false};
+
+/* cursor glow */
+addEventListener("pointermove",e=>{
+  mouse.tx=e.clientX;mouse.ty=e.clientY;mouse.active=true;
+  document.documentElement.style.setProperty("--mx",e.clientX+"px");
+  document.documentElement.style.setProperty("--my",e.clientY+"px");
+},{passive:true});
+
+/* canvas particle grid, reactive to cursor */
+(function(){
+  const cv=document.getElementById("fx"),ctx=cv.getContext("2d");
+  let W,H,dpr,pts=[],raf=null;
+  function build(){
+    dpr=Math.min(devicePixelRatio||1,1.5);
+    W=innerWidth;H=innerHeight;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const gap=W<640?54:44;pts=[];
+    for(let x=gap/2;x<W;x+=gap)for(let y=gap/2;y<H;y+=gap)
+      pts.push({x,y,ox:x,oy:y,ph:Math.random()*6.28});
+  }
+  function frame(t){
+    mouse.x+=(mouse.tx-mouse.x)*.08;mouse.y+=(mouse.ty-mouse.y)*.08;
+    ctx.clearRect(0,0,W,H);
+    const R=170;
+    for(const p of pts){
+      const dx=p.ox-mouse.x,dy=p.oy-mouse.y,d=Math.hypot(dx,dy);
+      const push=mouse.active&&d<R?(1-d/R)*26:0;
+      const a=Math.atan2(dy,dx);
+      p.x=p.ox+Math.cos(a)*push+Math.sin(t*.0006+p.ph)*2.2;
+      p.y=p.oy+Math.sin(a)*push+Math.cos(t*.0005+p.ph)*2.2;
+      const near=mouse.active&&d<R?1-d/R:0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,1.1+near*2.1,0,6.29);
+      ctx.fillStyle=`rgba(201,241,107,${.10+near*.55})`;
+      ctx.fill();
+      if(near>.25){
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);
+        ctx.strokeStyle=`rgba(201,241,107,${near*.14})`;ctx.lineWidth=1;ctx.stroke();
+      }
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  build();
+  if(reduced){frame(0);cancelAnimationFrame(raf)}
+  else raf=requestAnimationFrame(frame);
+  let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(build,160)});
+  document.addEventListener("visibilitychange",()=>{
+    if(reduced)return;
+    if(document.hidden)cancelAnimationFrame(raf);else raf=requestAnimationFrame(frame);
+  });
+})();
+
+/* scroll: progress bar + parallax */
+(function(){
+  const bar=document.getElementById("progress");
+  const atlas=document.querySelector(".atlas"),halo=document.querySelector(".contact .halo");
+  let ticking=false;
+  function update(){
+    const max=document.documentElement.scrollHeight-innerHeight;
+    bar.style.transform=`scaleX(${max>0?scrollY/max:0})`;
+    if(!reduced&&fine&&atlas&&scrollY<innerHeight*1.2)
+      atlas.style.translate=`0 ${scrollY*.045}px`;
+    if(!reduced&&halo){
+      const r=halo.parentElement.getBoundingClientRect();
+      halo.style.translate=`0 ${(r.top-innerHeight/2)*-.06}px`;
+    }
+    ticking=false;
+  }
+  addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+  update();
+})();
+
+/* 3D tilt: atlas + cards */
+function tilt(el,max,glare){
+  if(reduced||!fine)return;
+  el.addEventListener("pointermove",e=>{
+    const r=el.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    el.style.transition="transform .12s ease-out";
+    el.style.transform=`perspective(1100px) rotateX(${(0.5-py)*max}deg) rotateY(${(px-0.5)*max}deg) translateY(-4px)`;
+    if(glare){el.style.setProperty("--gx",px*100+"%");el.style.setProperty("--gy",py*100+"%")}
+    el.style.setProperty("--cx",px*100+"%");el.style.setProperty("--cy",py*100+"%");
+  });
+  el.addEventListener("pointerleave",()=>{
+    el.style.transition="transform .7s cubic-bezier(.22,1,.36,1)";
+    el.style.transform="";
+  });
+}
+tilt(document.querySelector(".atlas"),5,true);
+document.querySelectorAll(".card").forEach(c=>tilt(c,7,false));
+
+/* magnetic buttons */
+if(!reduced&&fine)document.querySelectorAll(".cta").forEach(b=>{
+  b.addEventListener("pointermove",e=>{
+    const r=b.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    b.style.transition="transform .15s ease-out";
+    b.style.transform=`translate(${x*.22}px,${y*.34-2}px)`;
+  });
+  b.addEventListener("pointerleave",()=>{
+    b.style.transition="transform .55s cubic-bezier(.22,1,.36,1)";
+    b.style.transform="";
+  });
+});
+
+/* animated counters */
+(function(){
+  const els=[...document.querySelectorAll("[data-count]")];
+  function render(el,v){
+    const pad=+(el.dataset.pad||0),suf=el.dataset.suffix||"";
+    const n=String(Math.round(v)).padStart(pad,"0");
+    el.innerHTML=el.dataset.format==="ratio"?`${n}/${el.dataset.count}`
+      :n+(suf?`<i>${suf}</i>`:"");
+  }
+  if(reduced||location.search.includes("static")){els.forEach(el=>render(el,+el.dataset.count));return}
+  const cio=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;cio.unobserve(e.target);
+    const el=e.target,target=+el.dataset.count,t0=performance.now(),dur=1300;
+    (function step(t){
+      const k=Math.min((t-t0)/dur,1),ease=1-Math.pow(1-k,3);
+      render(el,target*ease);
+      if(k<1)requestAnimationFrame(step);
+    })(t0);
+  }),{threshold:.5});
+  els.forEach(el=>cio.observe(el));
+})();
 </script>
 </body>
 </html>
